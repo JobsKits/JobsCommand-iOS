@@ -1,0 +1,49 @@
+# `【MacOS】🎈生成iOS.AppIcon.command`
+
+![Jobs出品，必属精品](https://picsum.photos/1500/400)
+
+[toc]
+
+---
+
+## 🔥 <span id="前言">前言</span>
+
+把一张图片生成为 iOS AppIcon.appiconset。入口：[同名脚本](<./【MacOS】🎈生成iOS.AppIcon.command>)。
+
+## 一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+- 解析拖入图片和 Finder 替身。
+- 检查系统图像工具。
+- 先准备正方形 PNG。
+- 生成多尺寸图标和 Contents.json。
+- Finder 定位产物。
+
+## 二、输入、选项与产物 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+| 项目 | 当前行为 |
+| --- | --- |
+| 输入与默认值 | 拖入可识别图片；默认文件前缀 Jobs；尺寸集合为 20、29、40、58、60、76、80、87、120、152、167、180、1024 |
+| 输出与作用位置 | 桌面 AppIcon.appiconset/ 及 Contents.json |
+| 依赖 | [**macOS**](https://www.apple.com/macos/) sips、osascript、图像转换工具（按脚本检查） |
+
+## 三、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+在本 README 所在目录打开终端，也可双击同名 `.command`。先阅读内置自述，确认显示的目标再继续；`Ctrl+C` 可取消。
+
+```shell
+zsh './【MacOS】🎈生成iOS.AppIcon.command'
+```
+
+## 四、风险与能力边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+会删除重建桌面同名 AppIcon.appiconset；源图分辨率与透明度仍需满足项目和商店要求，不自动写入工程。
+
+## 五、日志与核对 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+
+运行状态输出到终端；日志由脚本的 `LOG_FILE` 指定，通常位于系统临时目录、以脚本名去扩展名后加 `.log` 命名。部分业务阶段会重新设置日志，请以实际回显为准。
+
+完成后核对：桌面 AppIcon.appiconset/ 及 Contents.json。核对实际目标、终端输出和退出状态；发现错误时保留日志，先确认停止阶段与现存产物再重试。
+
+**终端配色保护：** 独立运行时，在支持完整保存与恢复配色的交互终端中临时使用黑底白字及统一强调色；正常结束、失败或可捕获中断后恢复进入前的配色，不修改终端全局偏好或 Shell 启动配置。不支持完整保护、无交互终端、`NO_COLOR`、既有纯文本模式和 Sourcetree 场景不切换配色，并沿用纯文本输出约定。强制终止（如 `kill -9`）无法由脚本自身保证恢复，请使用运行时显示的独立恢复入口。
+
+<a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

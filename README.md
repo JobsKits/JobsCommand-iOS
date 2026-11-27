@@ -310,7 +310,7 @@ JobsCommand@iOS/
 > **目的：** 保留原团队与 Bundle ID，使用有效签名材料重签 IPA，验证后原路径替换并可选安装设备。
 
 - 双击或终端传参选择 IPA；[功能说明](./其他/【MacOS】✍️IPA免编译重签.command/README.md)包含工程关联、设备选择与完整签名边界。
-- [独立 Finder 右键扩展](../OS@Extension/MacOS@Extension/JobsIPAResigner/README.md)仅对单个 `.ipa` 普通文件显示，点击后由终端承接同一交互流程。
+- [独立 Finder 右键扩展](../OS@Extension/MacOS@Extension/【MacOS】JobsIPAResigner/README.md)仅对单个 `.ipa` 普通文件显示，点击后由终端承接同一交互流程。
 - 自动关联或手动指定对应工程，选择设备并匹配全部 Target 共用的签名身份与各自描述文件。
 - 解包并检查加密或不支持的嵌套代码，生成授权与签名计划。
 - 按嵌套顺序签名，回读验证后重新打包并替换原 IPA；回车安装、任意非空输入结束，旧包不自动备份。
@@ -479,7 +479,7 @@ JobsCommand@iOS/
 
 > **目的：** 下载 SourceTree 自定义动作脚本集合。
 
-- 删除预设的本地 SourceTree.command 目录。
+- 删除预设的本地 JobsCommand@SourceTree 目录。
 - 浅克隆 SourceTree.sh。
 - 给其中 .sh 与 .command 添加执行权限。
 - 打开结果目录。
