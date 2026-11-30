@@ -1577,18 +1577,26 @@ run_original_logic() {
   }
   # ✅ 模拟器设备选择 📱
   select_simulator_device() {
-      info_echo "📱 正在获取可用 iOS 模拟器..."
-      local devices
-      devices=$(xcrun simctl list devices available | grep -E 'iPhone|iPad' | grep -v unavailable)
-      [[ -z "$devices" ]] && { error_echo "❌ 无可用模拟器"; exit 1; }
-
-      info_echo "📱 请选择一个 iOS 模拟器（fzf）："
-      local selected
-      selected=$(echo "$devices" | fzf --height=50% --border --prompt="选择模拟器：")
-      [[ -z "$selected" ]] && { error_echo "❌ 未选择模拟器，操作已取消"; exit 1; }
-
-      SIMULATOR_UDID=$(echo "$selected" | awk -F '[()]' '{print $2}')
-      SIMULATOR_NAME=$(echo "$selected" | awk -F '[()]' '{print $1}' | sed 's/ *$//')
+      local devices selected
+      while true; do
+          info_echo "📱 正在获取可用 iOS 模拟器..."
+          devices="$(xcrun simctl list devices available | /usr/bin/awk '
+              /^-- / { ios = ($0 ~ /^-- iOS /); next }
+              ios && /\([A-Fa-f0-9-]{36}\)/ { sub(/^[[:space:]]+/, ""); print }
+          ')" || devices=''
+          if [[ -z "$devices" ]]; then
+              info_echo "当前没有可用 iOS 模拟器，准备好设备后可刷新。"
+          fi
+          selected="$(printf '%s\n%s\n' "$devices" '刷新设备' | /usr/bin/sed '/^$/d' | fzf --height=50% --border --layout=reverse --prompt='选择模拟器：')" || {
+              error_echo "❌ 未选择模拟器，操作已取消"
+              exit 1
+          }
+          [[ "$selected" != '刷新设备' ]] || continue
+          break
+      done
+      SIMULATOR_UDID="$(/usr/bin/awk 'match($0, /\([A-Fa-f0-9-]{36}\)/) { print substr($0, RSTART+1, RLENGTH-2) }' <<< "$selected")"
+      [[ -n "$SIMULATOR_UDID" ]] || { error_echo '未能识别所选模拟器的设备标识。'; exit 1; }
+      SIMULATOR_NAME="${selected%%" ($SIMULATOR_UDID)"*}"
       success_echo "✅ 你选择的设备是：$SIMULATOR_NAME [$SIMULATOR_UDID]"
   }
   # ✅ 检查并关闭假后台模拟器 🧼

@@ -12,7 +12,7 @@
 
 ## 一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- [**fzf**](https://formulae.brew.sh/formula/fzf) 选择设备。
+- [**fzf**](https://formulae.brew.sh/formula/fzf) 选择设备或在当前列表刷新模拟器。
 - 必要时启动 Simulator。
 - 使用 simctl recordVideo。
 - 回车停止录制。

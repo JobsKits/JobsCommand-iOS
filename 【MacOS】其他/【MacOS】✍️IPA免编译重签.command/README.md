@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | 运行入口 | 双击、终端传参、Finder 单个 IPA 右键；均先显示自述并确认 | [运行方式](#run-methods) |
 | 工程关联 | 回车从 IPA 向上查找；也可拖入目录，按主 App Bundle ID 验证 | [输入与工程](#input-and-project) |
-| 设备选择 | 单台自动选中，多台 fzf 单选，无设备可重扫或手填；支持指定 UDID | [选择设备](#device-selection) |
+| 设备选择 | fzf 单选，始终可选「刷新设备」，无设备时也可手填；支持指定 UDID | [选择设备](#device-selection) |
 | 权限恢复 | 优先已有签名权限，其次解析工程；不能唯一确定时手动提供文件 | [权限与材料](#signing-materials) |
 | 材料匹配 | 主 App 与扩展逐项核对授权，共用签名身份，各取最晚到期的可用描述文件 | [权限与材料](#signing-materials) |
 | 材料复检 | 提示人工打开 Xcode 刷新，首次检查后最多额外复检三轮 | [Xcode 复检](#xcode-refresh) |
@@ -40,7 +40,7 @@
 | 工程 | 提供对应工程目录，或从 IPA 位置向上自动定位；按主 App 的 Bundle ID 验证归属 |
 | 签名 | 有效描述文件、匹配的签名证书及钥匙串私钥；目标设备 UDID 已被授权 |
 | 扩展 | 每个扩展都必须有匹配的描述文件和权限；全部 bundle 必须能由同一可用签名身份签署 |
-| 多设备 | 使用 [**fzf**](https://formulae.brew.sh/formula/fzf) 单选；仅检测到一台可用设备时自动选中 |
+| 交互选择设备 | 使用 [**fzf**](https://formulae.brew.sh/formula/fzf) 单选，列表提供「刷新设备」 |
 | 安装 | 手机已连接、解锁并信任 Mac；开发签名在适用系统上需要开启开发者模式 |
 
 不支持 App Store 加密包、跨团队迁移、Watch App、macOS / tvOS 包和嵌套 XPC 服务。脚本不修改 Bundle ID，不自动登录 Apple、不申请证书、不续期描述文件，也不调用源码构建。
@@ -79,7 +79,7 @@
 | 参数 | 省略时的行为 |
 | --- | --- |
 | 第一个参数：IPA 路径 | 提示输入或拖入，空输入持续等待 |
-| 第二个参数：设备 UDID | 自动扫描设备，单台自动选择，多台用 fzf |
+| 第二个参数：设备 UDID | 扫描设备，通过 fzf 单选或刷新列表 |
 
 指定参数后仍有运行确认、工程关联和安装确认，不能作为无交互批处理使用。第二个参数必须是硬件 UDID，不是序列号、IMEI 或 `devicectl` 的内部 UUID。
 
@@ -132,12 +132,11 @@ flowchart TD
 
 ### 4.2、<span id="device-selection">选择设备</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 只有一台可用的真实 iPhone / iPad：自动获取硬件 UDID，并高亮显示名称、型号与连接方式。
-- 存在多台：进入 fzf，输入关键词过滤、方向键选择、回车确认；`Esc` 取消并结束，不默认替代为第一台。
-- 未检测到设备：连接、解锁并信任电脑后输入 `r` 重扫；回车或 `m` 改为手动输入 UDID；`q` 退出。
+- 设备列表列出真实 iPhone / iPad 的硬件 UDID、名称、型号与连接方式。用方向键和回车选择，`Esc` 取消。
+- 无论当前有几台设备，都可选「刷新设备」重新扫描。未检测到设备时也可选「手动输入 UDID」。
 - 显式传入第二个参数：直接使用指定 UDID，跳过设备选择。安装沿用同一个 UDID，不重复选择。
 
-只有进入多设备选择时才检查 fzf。按当前 PATH、Apple Silicon 与 Intel 的 Homebrew 常见位置查找，并运行版本检查。缺失或损坏时，找到可用 [**Homebrew**](https://brew.sh/) 后提示安装／重装：**回车跳过并退出，输入任意字符才执行**。安装后复检，失败即停止；没有可用 Homebrew 时提示人工处理，不自动安装 Homebrew。
+进入交互设备选择时检查 fzf。按当前 PATH、Apple Silicon 与 Intel 的 Homebrew 常见位置查找，并运行版本检查。缺失或损坏时，找到可用 [**Homebrew**](https://brew.sh/) 后提示安装／重装：**回车跳过并退出，输入任意字符才执行**。安装后复检，失败即停止；没有可用 Homebrew 时提示人工处理，不自动安装 Homebrew。
 
 ### 4.3、<span id="signing-materials">恢复权限与匹配签名材料</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
