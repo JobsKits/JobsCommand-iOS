@@ -2,7 +2,7 @@
 # 脚本自述：
 # - 脚本名称：【MacOS】⚙️发布Cocoapods组件.command
 # - 核心用途：执行“⚙️发布Cocoapods组件”对应的移动端项目自动化任务。
-# - 影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。
+# - 影响范围：修改所选 Podspec 版本，发布 Trunk 组件，提交工程目录中的改动并向 origin 推送。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 # =====================================================================
 # Jobs 标准化脚本外壳
@@ -1588,7 +1588,7 @@ show_script_intro_and_wait() {
   print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
   print -r -- '脚本名称：【MacOS】⚙️发布Cocoapods组件.command' | jobs_intro_style title
   print -r -- '核心用途：执行“⚙️发布Cocoapods组件”对应的移动端项目自动化任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。' | jobs_intro_style body
+  print -r -- '影响范围：修改所选 Podspec 版本，发布 Trunk 组件，提交工程目录中的改动并向 origin 推送。' | jobs_intro_style body
   print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
   print -r -- '============================================================================' | jobs_intro_style title
   echo "" | jobs_intro_style body
@@ -1599,8 +1599,6 @@ run_original_logic() {
   # ============================= 原脚本业务逻辑区 =============================
   echo "温馨提示：手动编辑 *.podspec 以后，再使用本工具。"
   # 默认邮箱（用户名）、Token（密码）
-  default_email="295060456@qq.com"
-  default_token="YOUR_TOKEN"
   # 声明全局变量 declare
   declare -g current_directory="" # 当前文件夹路径
   declare -ag podspec_files=() # 【数组】同一个文件夹下，可能有多个*.podspec文件
@@ -1633,7 +1631,7 @@ run_original_logic() {
       # 使用 grep 找到 Pod::Spec.new do |spec| 并提取其中的spec名称
       spec_name=$(grep -o 'Pod::Spec.new do |[^|]*|' "$current_podspec" | sed -e 's/Pod::Spec.new do |//' -e 's/|//') # spec
       # 输出带有${spec_name}.version整行的内容
-      matched_line=$(grep "${spec_name}\.version\s*=" "$current_podspec")
+      matched_line=$(grep -E "${spec_name}\.version[[:space:]]*=" "$current_podspec")
       # 提取 matched_line 变量中的内容，该内容被单引号或双引号包裹
       current_version=$(echo "$matched_line" | grep -oE "'[^']+'|\"[^\"]+\"" | sed -e "s/'//g" -e 's/"//g')
   }
@@ -1645,29 +1643,18 @@ run_original_logic() {
       fi
       get_current_version_core
       # 输出提取到的版本号
-      echo -ne "\033[1m当前版本号为：\033[0m"
-      echo -e "\033[31m${current_version}\033[0m"
-      echo
+      info_echo "当前版本：$current_version"
   }
   # 对*.podspec文件的版本号进行替换
   replace_version() {
+      local current_pattern="${current_version//./\\.}"
+      local expression="s|^([[:space:]]*[[:alnum:]_]+\\.version[[:space:]]*=[[:space:]]*['\"])$current_pattern(['\"])|\\1${next_version}\\2|"
+      /usr/bin/sed -E -i '' "$expression" "$current_podspec" || return $?
       get_current_version_core
-      # 替换 *.podspec 文件中的版本号字段为用户输入的下一个版本号
-      # 在路径current_podspec下，将current_version替换成next_version
-      sed -i.bak 's/'${current_version}'/'${next_version}'/g' "$current_podspec"
-      # 删除生成的备份文件
-      rm "${current_podspec}.bak"
-  }
-  # 内容输入过滤
-  pause_or_exit() {
-      jobs_prompt_output --question echo "按回车键继续，或者输入任意字符+回车，则终止操作:"
-      IFS= read -r response || exit 1
-      if [ -z "$response" ]; then
-          echo "继续操作..."
-      else
-          echo "终止操作"
-          exit 0
-      fi
+      [[ "$current_version" == "$next_version" ]] || {
+          error_echo '未能核对 Podspec 版本更新，停止发布。'
+          return 1
+      }
   }
   # 获取版本号
   get_next_version() {
@@ -1681,84 +1668,71 @@ run_original_logic() {
   }
   # 提示用户选择定义版本号的方式
   prompt_version_selection() {
-      echo "当前版本号：$current_version"
-      echo "1. 主版本号递增：$((major+1)).${minor}.${patch}"
-      echo "2. 次版本号递增：${major}.$((minor+1)).${patch}"
-      echo "3. 补丁版本号递增：${major}.${minor}.$((patch+1))"
-      echo "4. 自定义版本号。版本号格式为: x.x.x "
-      read "?$(jobs_prompt_render "请选择版本号的递增方式（输入相应数字）: ")" selection
-      case $selection in
-          1) next_version="$((major+1)).${minor}.${patch}" ;;
-          2) next_version="${major}.$((minor+1)).${patch}" ;;
-          3) next_version="${major}.${minor}.$((patch+1))" ;;
-          4) read "?$(jobs_prompt_render "请输入自定义版本号: ")" next_version ;;
-          *) echo "无效的选择" && exit 1 ;;
-      esac
-    
-      echo -ne "\033[1m当前版本号为：\033[0m"
-      echo -e "\033[31m${current_version}\033[0m"
-
-      echo -ne "\033[1m下一个版本号为：\033[0m"
-      echo -e "\033[31m${next_version}\033[0m"
+      local selection=''
+      local major_option="主版本 $((major+1)).${minor}.${patch}"
+      local minor_option="次版本 ${major}.$((minor+1)).${patch}"
+      local patch_option="补丁版本 ${major}.${minor}.$((patch+1))"
+      selection="$(jobs_fzf_choose '选择发布版本' root "$major_option" "$minor_option" "$patch_option" '自定义版本')" || return $?
+      if [[ "$selection" == '自定义版本' ]]; then
+          IFS= read -r "next_version?$(jobs_prompt_render '请输入版本号（x.x.x）：')" || return 130
+      else
+          next_version="${selection#* }"
+      fi
+      [[ "$next_version" == <->.<->.<-> && "$next_version" != "$current_version" ]] || {
+          error_echo '请输入与当前版本不同的 x.x.x 版本号。'
+          return 1
+      }
+  }
+  # 注册请求成功后仍需要会话验证。
+  ensure_trunk_session() {
+      pod trunk me >/dev/null 2>&1 && return 0
+      local email='' account_name=''
+      IFS= read -r "email?$(jobs_prompt_render 'Trunk 未登录。请输入邮箱，直接回车取消：')" || return 130
+      [[ -n "$email" ]] || return 130
+      IFS= read -r "account_name?$(jobs_prompt_render '请输入 Trunk 显示名（已有账户可直接回车）：')" || return 130
+      local -a registration=("$email")
+      [[ -z "$account_name" ]] || registration+=("$account_name")
+      pod trunk register "${registration[@]}" || return $?
+      warn_echo '已提交会话注册。完成邮件验证后再运行发布脚本。'
+      return 1
   }
   # 发布CocoaPods
   publish_cocoapods() {
-      # 检查是否已注册成功。如果注册成功，是不需要点击邮箱验证
-      if ! pod trunk me &> /dev/null; then
-          # 输入邮箱（用户名）
-          read "?$(jobs_prompt_render "Enter email (default: $default_email): ")" email
-          email=${email:-$default_email}
-
-          # 输入Token（密码）
-          read "?$(jobs_prompt_render "Enter token (default: $default_token): ")" token
-          token=${token:-$default_token}
-
-          # 注册 CocoaPods Trunk
-          pod trunk register "$email" "$token"
-      else
-          echo "已经注册 CocoaPods Trunk 。则跳过"
-          # 执行pod spec lint命令，并在每个文件通过lint后推送到CocoaPods
-          echo "Linting $podspec_file"
-          if pod spec lint --allow-warnings --verbose "$podspec_file"; then
-              echo "Pushing $podspec_file to CocoaPods"
-              pod trunk push "$podspec_file" --allow-warnings
-          else
-              echo "Failed to lint $podspec_file. Skipping push to CocoaPods."
-          fi
-
-          # 添加本地提交代码操作
-          echo -e "\n ------ 执行 git 本地提交代码操作 ------ \n"
-          read "?$(jobs_prompt_render "Enter commit message (default: 基础的配置): ")" git_commit_des
-          git_commit_des=${git_commit_des:-"基础的配置"}  # 设置默认提交描述信息
-          echo "git add ."
-          git add .
-          echo "git status"
-          git status
-          echo "git commit -m ${git_commit_des}"
-          git commit -m "${git_commit_des}"
-
-          # 添加打标签tag，并推送到远端
-          echo -e "\n ------ 执行 git 打标签tag，并推送到远端 ------ \n"
-          if [ -n "$next_version" ]; then
-              if git rev-parse "refs/tags/${next_version}" >/dev/null 2>&1; then
-                  echo "Tag ${next_version} already exists. Cancelling tag push."
-              else
-                  echo "git tag ${next_version}"
-                  git tag "${next_version}"
-                  echo "git push origin master --tags"
-                  git push origin master --tags
-              fi
-          fi
-      fi
+      info_echo "校验 Podspec：$current_podspec"
+      pod spec lint --allow-warnings --verbose "$current_podspec" || return $?
+      info_echo "发布 Trunk 组件：$current_podspec"
+      pod trunk push "$current_podspec" --allow-warnings || return $?
+      info_echo 'Trunk 发布通过，开始本地提交。'
+      git add -- . || return $?
+      git status || return $?
+      git commit --only -m "$git_commit_des" -- . || return $?
+      git tag "$next_version" || return $?
+      git push --atomic origin refs/heads/master "refs/tags/$next_version" || return $?
   }
 
-  location "$@" || return $? # 先形成明确目标，取消时停止后续版本写入和发布。
-  get_current_version  # 获取当前版本号的函数
-  pause_or_exit # 按回车键继续，或者输入任意字符+回车，则终止操作
-  get_next_version # 获取版本号
-  prompt_version_selection  # 提示用户选择定义版本号的方式
-  replace_version # 对*.podspec文件的版本号进行替换
-  publish_cocoapods # 发布CocoaPods
+  location "$@" || return $?
+  get_current_version
+  [[ "$current_version" == <->.<->.<-> ]] || { error_echo '无法读取明确的 x.x.x 当前版本。'; return 1; }
+  get_next_version
+  prompt_version_selection || return $?
+  [[ "$(git symbolic-ref --quiet --short HEAD)" == master ]] && git remote get-url origin >/dev/null || {
+      error_echo '本入口需要当前分支为 master 且存在 origin。'
+      return 1
+  }
+  if git show-ref --verify --quiet "refs/tags/$next_version"; then
+      error_echo "版本标签已存在：$next_version"
+      return 1
+  fi
+  local git_commit_des='' release_confirmation=''
+  IFS= read -r "git_commit_des?$(jobs_prompt_render '提交说明（直接回车使用「基础的配置」）：')" || return 130
+  git_commit_des="${git_commit_des:-基础的配置}"
+  info_echo "计划：$current_podspec $current_version → $next_version"
+  info_echo '发布成功后暂存当前目录改动，提交并将 master 与本次标签推送到 origin。'
+  IFS= read -r "release_confirmation?$(jobs_prompt_render '按回车确认发布；任意字符后回车取消：')" || return 130
+  [[ -z "$release_confirmation" ]] || return 130
+  ensure_trunk_session || return $?
+  replace_version || return $?
+  publish_cocoapods || return $?
 
   :<<'COMMENT'
   提交库成功以后，因为各个DNS节点的数据同步问题，可能不能马上搜索的到，也就是在 https://cocoapods.org/ 上可能无法立即搜索到已经发布成功的Pods库
@@ -1804,7 +1778,7 @@ run_original_logic_and_report() {
 # 编排用途确认、运行准备与已授权业务。
 main() {
   show_script_intro_and_wait # 展示脚本内置自述，并按运行入口完成防误触确认。
-  initialize_script_runtime # 初始化 Shell 选项、日志、依赖和入口运行状态。
+  initialize_script_runtime || return $? # 初始化本轮日志。
   run_original_logic_and_report "$@" # 核心业务成功后汇总结果，失败时保留原退出码。
 }
 

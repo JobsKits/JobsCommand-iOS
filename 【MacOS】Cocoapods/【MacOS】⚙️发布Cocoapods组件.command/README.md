@@ -36,7 +36,7 @@ zsh './【MacOS】⚙️发布Cocoapods组件.command'
 
 ## 四、风险与能力边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-会发布到外部服务并执行 git add .、commit 与向 origin master 推送标签；范围不限 podspec。运行前必须核对分支、暂存区、凭据提示和远端。
+发布成功后会暂存并提交当前工程目录，目录外原有暂存仍可留作独立提交。确认前请核对分支、当前目录和 origin。Trunk 仍须能从 Podspec 指定的来源读取该版本。
 
 ## 五、日志与核对 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -45,5 +45,7 @@ zsh './【MacOS】⚙️发布Cocoapods组件.command'
 完成后核对：Podspec、Git 提交/标签和远端 trunk 组件。核对实际目标、终端输出和退出状态；发现错误时保留日志，先确认停止阶段与现存产物再重试。
 
 **终端配色保护：** 独立运行时，在支持完整保存与恢复配色的交互终端中临时使用黑底白字及统一强调色；正常结束、失败或可捕获中断后恢复进入前的配色，不修改终端全局偏好或 Shell 启动配置。不支持完整保护、无交互终端、`NO_COLOR`、既有纯文本模式和 Sourcetree 场景不切换配色，并沿用纯文本输出约定。强制终止（如 `kill -9`）无法由脚本自身保证恢复，请使用运行时显示的独立恢复入口。
+
+版本由 fzf 选择，发布前显示选定 Podspec、目标版本与 Git 范围。当前分支须为 `master`，且已配置 `origin`。lint、Trunk 发布、Git 暂存、提交或打标签任一步失败立即退出并保留失败码；推送只包含 `master` 和本次版本标签。未验证 Trunk 会话时先完成邮件验证，再重跑发布。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>
