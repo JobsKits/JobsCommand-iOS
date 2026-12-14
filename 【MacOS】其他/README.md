@@ -29,7 +29,7 @@
 | [【MacOS】🎈切换生成 iOS 的 Web Clip（桌面网页快捷方式）.command](<./【MacOS】🎈切换生成 iOS 的 Web Clip（桌面网页快捷方式）.command/README.md>) | 生成安装到 iPhone/iPad 的网页桌面快捷方式描述文件 |
 | [【MacOS】🎈双击打开已实例化的iOS模拟器.command](<./【MacOS】🎈双击打开已实例化的iOS模拟器.command/README.md>) | 打开系统 iOS Simulator 应用 |
 | [【MacOS】🎈生成iOS.AppIcon.command](<./【MacOS】🎈生成iOS.AppIcon.command/README.md>) | 把一张图片生成为 iOS AppIcon.appiconset |
-| [【MacOS】📱双击初始化iOS模拟器.command](<./【MacOS】📱双击初始化iOS模拟器.command/README.md>) | 这是一份双击脚本外部 README，面向运行前阅读；脚本运行后还会打印内置自述并等待确认，README 不替代脚本自身的防误触提示 |
+| [【MacOS】📱双击初始化iOS模拟器.command](<./【MacOS】📱双击初始化iOS模拟器.command/README.md>) | 首屏确认后选择机型和系统。输入名称或直接回车用默认名，名称有效即创建并启动 |
 | [【MacOS】📹双击制作iOS模拟器录屏Gif.command](<./【MacOS】📹双击制作iOS模拟器录屏Gif.command/README.md>) | 录制选中的 iOS 模拟器并可转换 GIF |
 | [【MacOS】🔍查询Xcode工程依赖关系.command](<./【MacOS】🔍查询Xcode工程依赖关系.command/README.md>) | 分析 Podspec 依赖并生成多种依赖报告 |
 | [【MacOS】🚪双击打开SPM的下载文件夹.command](<./【MacOS】🚪双击打开SPM的下载文件夹.command/README.md>) | 打开当前 Xcode 工程的 SPM 下载目录 |

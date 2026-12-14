@@ -132,7 +132,7 @@ flowchart TD
 
 ### 4.2、<span id="device-selection">选择设备</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-- 设备列表列出真实 iPhone / iPad 的硬件 UDID、名称、型号与连接方式。用方向键和回车选择，`Esc` 取消。
+- 设备列表列出真实 iPhone / iPad 的硬件 UDID、名称、型号与连接方式。用方向键和回车选择，`Esc` 取消。`←` 从目标设备返回关联工程，从手动填 UDID 返回设备列表。未传入 IPA 路径时，关联工程页还可按 `←` 重选 IPA。
 - 无论当前有几台设备，都可选「刷新设备」重新扫描。未检测到设备时也可选「手动输入 UDID」。
 - 显式传入第二个参数：直接使用指定 UDID，跳过设备选择。安装沿用同一个 UDID，不重复选择。
 

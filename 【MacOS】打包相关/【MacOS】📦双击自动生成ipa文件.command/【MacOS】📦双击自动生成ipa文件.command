@@ -1569,7 +1569,7 @@ EOF
     candidates=("${(@f)rows}")
     if [[ -n "$back_title" ]]; then
       hint+=$'\n'"← 返回$back_title"
-      options+=(--expect=left)
+      options+=(--expect=left,shift-left,alt-left,ctrl-left,alt-shift-left,ctrl-shift-left,ctrl-alt-left,ctrl-alt-shift-left)
     fi
     for row in "${candidates[@]}"; do
       (( position++ ))
@@ -1577,7 +1577,12 @@ EOF
     done
     options+=(--header="$hint" --footer="$hint")
     result="$(printf '%s\n' "${candidates[@]}" | FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= FZF_DEFAULT_COMMAND= "$IPA_FZF_BIN" "${options[@]}")" || result_code=$?
-    if [[ -n "$back_title" && "${result%%$'\n'*}" == left && ( "$result_code" == 0 || "$result_code" == 1 ) ]]; then
+    if [[ -n "$back_title" && "${result%%$'\n'*}" == (left|shift-left|alt-left|ctrl-left|alt-shift-left|ctrl-shift-left|ctrl-alt-left|ctrl-alt-shift-left) && ( "$result_code" == 0 || "$result_code" == 1 ) ]]; then
+      local queued_key=''
+      # 退页后必须重新按键，避免将离开页排队的回车交给上一页。
+      if [[ -t 0 || -t 2 ]]; then
+        while IFS= read -sk 1 -t 0.15 queued_key 2>/dev/null; do :; done
+      fi
       return 10
     fi
     case "$result_code" in
@@ -1594,6 +1599,36 @@ EOF
     (( ${candidates[(Ie)$result]} > 0 )) || { err_echo 'fzf 返回了清单之外的目标。' >&2; return 2; }
     print -r -- "$result"
   }
+# 左方向键结束当前编辑，并将返回动作与字符串输入分开。
+jobs_config_back_widget() {
+  config_back=1
+  BUFFER=''
+  # 页切换前清掉已排队的按键，上一页只接受返回后重新按下的键。
+  local pending_key=''
+  while IFS= read -sk 1 -t 0.15 pending_key 2>/dev/null; do
+    :
+  done
+  zle accept-line
+}
+# 仅读取配置页；专用键位不改动用户的默认绑定。
+jobs_read_config_line() {
+  local KEYTIMEOUT=30 sequence=''
+  local prompt="$1" answer='' config_back=0 read_result=0
+  if [[ -t 0 ]]; then
+    zle -N jobs_config_back_widget
+    bindkey -N jobs-config-line emacs
+    for sequence in $'\e[D' $'\eOD' $'\e\e[D' $'\e\eOD' $'\e[1;'{2..8}D; do
+      bindkey -M jobs-config-line "$sequence" jobs_config_back_widget || { read_result=1; break; }
+    done
+    (( read_result != 0 )) || vared -e -M jobs-config-line -m jobs-config-line -p "${prompt//\%/%%}" answer || read_result=$?
+    bindkey -D jobs-config-line
+    (( config_back == 0 )) || return 10
+    (( read_result == 0 )) || return 1
+  else
+    IFS= read -r "answer?$prompt" || return 1
+  fi
+  REPLY="$answer"
+}
   # ================================== choose project/workspace ==================================
   choose_project_path() {
     local root="$1"
@@ -1676,31 +1711,61 @@ EOF
   # 在工程与 Scheme 面板间往返，全部确认后才交给 IPA 封装流程。
   choose_packaging_target() {
     local root="$1" proj="" scheme="" result_code=0
+    local stage=project
     while true; do
       result_code=0
-      proj="$(choose_project_path "$root")" || result_code=$?
-      (( result_code == 0 )) || return "$result_code"
-      IPA_LAST_PROJECT="$proj"
-      result_code=0
-      scheme="$(choose_scheme "$proj")" || result_code=$?
-      (( result_code == 10 )) && continue
-      (( result_code == 0 )) || return "$result_code"
-      IPA_SELECTED_PROJECT="$proj"
-      IPA_SELECTED_SCHEME="$scheme"
-      return 0
+      case "$stage" in
+        project)
+          proj="$(choose_project_path "$root")" || return $?
+          IPA_LAST_PROJECT="$proj"
+          stage=scheme
+          ;;
+        scheme)
+          scheme="$(choose_scheme "$proj")" || result_code=$?
+          if (( result_code == 10 )); then
+            stage=project
+            continue
+          fi
+          (( result_code == 0 )) || return "$result_code"
+          stage=confirm
+          ;;
+        confirm)
+          maybe_confirm "$proj" "$scheme" || result_code=$?
+          if (( result_code == 10 )); then
+            if [[ -z "$SCHEME" ]]; then
+              stage=scheme
+            else
+              stage=project
+            fi
+            continue
+          fi
+          (( result_code == 0 )) || return "$result_code"
+          IPA_SELECTED_PROJECT="$proj"
+          IPA_SELECTED_SCHEME="$scheme"
+          return 0
+          ;;
+      esac
     done
   }
-  # 封装 maybe_confirm 对应的独立处理逻辑。
+  # 确认封装范围，返回最近的可编辑选择。
   maybe_confirm() {
-    local proj="$1" scheme="$2"
-    if [[ "$CONFIRM" == "1" ]]; then
-      echo ""
-      info_echo "📁 工程：$(basename "$proj")"
-      info_echo "🎯 Scheme：$scheme"
-      info_echo "🔧 配置：$CONFIG"
-      info_echo "📦 输出：$OUT_DIR"
-      read -r "?$(jobs_prompt_render "👉 按回车继续，Ctrl+C 取消...")"
+    local proj="$1" scheme="$2" hint='👉 按回车继续，Ctrl+C 取消'
+    [[ "$CONFIRM" == 1 ]] || return 0
+    echo ""
+    info_echo "📁 工程：$(basename "$proj")"
+    info_echo "🎯 Scheme：$scheme"
+    info_echo "🔧 配置：$CONFIG"
+    info_echo "📦 输出：$OUT_DIR"
+    if [[ -z "$SCHEME" ]]; then
+      hint+='，← 返回 Scheme 选择'
+    elif [[ -z "$PROJECT_PATH" ]]; then
+      hint+='，← 返回工程选择'
+    else
+      local answer=''
+      IFS= read -r "answer?$(jobs_prompt_render "$hint：")"
+      return $?
     fi
+    jobs_read_config_line "$(jobs_prompt_render "$hint：")"
   }
   # ================================== DerivedData fallback ==================================
   get_derived_data_dir() {
@@ -1848,8 +1913,6 @@ EOF
 
     success_echo "选择 scheme：$scheme"
     log "scheme=$scheme"
-
-    maybe_confirm "$proj" "$scheme"
 
     app_path="$(get_app_path "$proj" "$scheme" || true)"
     [[ -n "$app_path" && -d "$app_path" ]] || { err_echo "未能定位 .app（看日志：$LOG_FILE）"; exit 1; }

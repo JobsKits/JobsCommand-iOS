@@ -358,13 +358,13 @@ JobsCommand@iOS/
 - 生成多尺寸图标和 Contents.json。
 - Finder 定位产物。
 
-### <span id="jobs-toc-heading-35" data-jobs-toc="v2">[【MacOS】📱双击初始化iOS模拟器.command](<./其他/【MacOS】📱双击初始化iOS模拟器.command/README.md>)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-35" data-jobs-toc="v2">[【MacOS】📱双击初始化iOS模拟器.command](<./【MacOS】其他/【MacOS】📱双击初始化iOS模拟器.command/README.md>)</span><!-- jobs-toc:heading-end -->
 
 > **目的：** 选择系统运行时并创建可用的 iOS 模拟器。
 
 - 检查模拟器后台状态和菜单工具。
-- 选择可用运行时、设备类型与设备名称。
-- 创建并启动模拟器，等待就绪后按提示继续创建或退出。
+- 选好机型和系统后输入模拟器名称，直接回车使用默认名。名称有效即创建并启动。
+- [查看入口、默认值与验证范围](<./项目相关报告/iOS模拟器创建资产盘点.md>)
 
 ### <span id="jobs-toc-heading-36" data-jobs-toc="v2">[【MacOS】📹双击制作iOS模拟器录屏Gif.command](<./其他/【MacOS】📹双击制作iOS模拟器录屏Gif.command/README.md>)</span><!-- jobs-toc:heading-end -->
 

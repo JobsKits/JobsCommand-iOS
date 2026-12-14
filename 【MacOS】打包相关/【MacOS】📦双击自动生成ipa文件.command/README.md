@@ -77,7 +77,7 @@ chmod +x './【MacOS】📦双击自动生成ipa文件.command'
 | `--scheme` | 指定 Scheme | 未传入时自动读取并选择 |
 | `--config` | 指定 Configuration | 默认 `Release`；当前只影响 `.app` 路径解析 |
 | `--out` | 指定 IPA 输出目录 | 默认桌面 |
-| `--confirm` | 封装前再次确认工程、Scheme、配置和输出目录 | 不影响最外层防误触确认 |
+| `--confirm` | 封装前再次确认工程、Scheme、配置和输出目录 | `←` 返回最近一次交互选择，两个目标均由参数指定时仅确认或取消 |
 | `--target` | 当前仅解析和记录 | **尚未参与选择或打包，不应依赖** |
 
 ## 三、实际执行流程 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
