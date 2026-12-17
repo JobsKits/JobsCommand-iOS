@@ -10,7 +10,7 @@
 
 检查当前用户 [**Xcode**](https://developer.apple.com/xcode) 的 CodeSnippets：缺失时安装，已有独立 [**Git**](https://git-scm.com/) 仓库时保留本地改动后拉取合并。入口为同目录 `【MacOS】⚙️双击安装JobsCodeSnippets.command`。
 
-工程右键入口为“iOS / CocoaPods 辅助工具 → 安装 / 升级 JobsCodeSnippets”，由 `OS@Extension/MacOS@Extension/【MacOS】JobsIOSTools` 提供。菜单在 Terminal 调用随包的同字节脚本；传入工程只用于校验资格，安装目标始终是当前用户公共 CodeSnippets。
+工程右键入口为“iOS / CocoaPods 辅助工具 → 安装 / 升级 JobsCodeSnippets”，由 `OS@Extension/MacOS@Extension/【MacOS】iOS 开发辅助工具` 提供。菜单在 Terminal 调用随包的同字节脚本；传入工程只用于校验资格，安装目标始终是当前用户公共 CodeSnippets。
 
 ## 一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

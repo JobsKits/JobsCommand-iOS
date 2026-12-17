@@ -10,6 +10,8 @@
 
 本包随 Jobs Pod 二进制打包器复制到临时宿主与消费 Demo，由生成的 `Podfile` 在[网络适配](<../【MacOS】🌐CocoaPods网络适配.command/README.md>)之后同步加载。[**CocoaPods**](https://cocoapods.org/) 会按本次网络测试结果选择官方 CDN 或 [**GitHub Specs**](https://github.com/CocoaPods/Specs)，后续源码下载继续使用同一本次进程环境。
 
+自动选源时，大陆出口优先使用本机已登记且样本匹配的[清华 Specs 镜像](https://mirrors.tuna.tsinghua.edu.cn/help/CocoaPods/)和可用 CDN。境外和地区未知时，只比较官方 CDN 与 GitHub。即使官方超时或不可用，也不会自动探测本机已登记的大陆镜像。指定 `cdn` 或 `git` 时保持指定源。地区探测最多 3 秒，仅从 Cloudflare trace 读取地区码。清华镜像仅在已缓存指定版本的有效 podspec 且远端 HEAD 可用时参与，GitHub HEAD 同时可核验却不一致时跳过镜像。不会主动添加镜像仓库。
+
 ## 一、选择规则 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 | 场景 | 结果 |
@@ -20,7 +22,7 @@
 
 样本依次取显式 `JOBS_SPECS_SAMPLE_PATH`、公共源锁定的 Pod 和版本、官方分片索引或其镜像发现的稳定 AFNetworking 版本。两源均核对指定 podspec 的 JSON 名称和版本。索引未给出可用版本时记录本轮未验证 podspec，并沿用回退策略。
 
-选择只映射官方公共源，不替换私有源、依赖版本或校验值。锁来源适配仅作用于本次 CocoaPods 锁对象，正常安装成功后再由 CocoaPods 写锁文件，严格部署比较保持原样。打包器的 `--no-repo-update` 继续保留，不因探测额外执行仓库更新。
+选择只映射已核验的公共源，不替换私有源、依赖版本或校验值。锁来源适配仅作用于本次 CocoaPods 锁对象，正常安装成功后再由 CocoaPods 写锁文件，严格部署比较保持原样。打包器的 `--no-repo-update` 继续保留，不因探测额外执行仓库更新。
 
 ## 二、运行与日志 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 

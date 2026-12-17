@@ -22,13 +22,13 @@
 
 ## 二、网络适配边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-运行前只检查目标工程是否具有以下入口与文件，不执行探测脚本、不注入代码，也不修改任何未知工程的 Podfile：
+运行前只读检查目标工程的 `Podfile` 和配套文件。包装器不会执行探测脚本、注入代码或修改目标工程的 `Podfile`。
 
 - `Podfile` 中调用 `JobsCocoaPodsNetwork.apply!` 和 `JobsCocoaPodsSource.apply!`。
-- `ScriptsByPods/【MacOS】🌐CocoaPods网络适配.command/` 中的网络与归档 Ruby 模块。
-- `ScriptsByPods/【MacOS】🌐CocoaPods源自动选择.command/jobs_cocoapods_source.rb`。
+- 以 `Podfile` 所在目录为基准，检查 `Scripts/ScriptsByPods/`、其下的 `Cocoapods相关脚本/` 和旧布局 `ScriptsByPods/`。若 `Podfile` 引用了 `../Scripts/ScriptsByPods/`，也检查该目录。
+- 同一目录下，`【MacOS】🌐CocoaPods网络适配.command/` 应包含 `jobs_cocoapods_network.rb`、`jobs_cocoapods_download_fallback.rb`，`【MacOS】🌐CocoaPods源自动选择.command/` 应包含 `jobs_cocoapods_source.rb`。三个文件均可直接存放或置于各自的同名目录中。
 
-文件与调用标记齐备时输出已发现接入入口；实际链路仍由 Podfile 加载的实现验证。未确认接入时明确告警后继续原生 CocoaPods：本包装器不自带选路，不会假装网络已恢复。未知、第三方工程保持自己的配置。
+文件与调用标记齐备时，脚本提示已找到入口，实际链路由工程验证。未确认接入时，脚本会提示并继续执行原生 CocoaPods，保留工程自己的网络配置。接入 `jobs_pod_output.rb` 的工程在彩色终端用绿色下划线标出下载源与代理地址，日志保留纯文本。
 
 已接入工程由同次 pod 进程执行真实网络验证、Specs 选择及下载；当前代理环境不会经由已退出的 Ruby 子进程传回父 Shell，因此不再另起 `pod setup` 或无参数 `pod repo update`。包装器不读写 `.cocoapods_mirror_config`，也不删除或重建全局 `trunk`；保留既有私有源与其它全局源配置。项目内部网络模块的开关、超时、可用代理和归档白名单以目标工程说明为准。
 

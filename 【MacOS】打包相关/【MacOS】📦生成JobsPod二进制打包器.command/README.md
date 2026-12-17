@@ -34,6 +34,8 @@ JobsPodBinaryBuilder.app
 
 例如公共源原来固定 `source 'https://cdn.cocoapods.org/'`；当前 Podfile 在 `platform` 和 target 前调用 `JobsCocoaPodsNetwork.apply!`、`JobsCocoaPodsDownloadFallback.install!`、`JobsCocoaPodsSource.apply!`。网络包随 App Bundle 与生成工程复制，移动消费 Demo 后仍从自己的 `ScriptsByPods` 读取，不引用来源仓库。
 
+自动选源时，大陆出口优先使用本机已登记且样本匹配的[清华 Specs 镜像](https://mirrors.tuna.tsinghua.edu.cn/help/CocoaPods/)和可用 CDN。境外和地区未知时，只比较官方 CDN 与 GitHub。即使官方超时或不可用，也不会自动探测本机已登记的大陆镜像。指定 `cdn` 或 `git` 时保持指定源。Git 引用探测达到 3 秒或失败时，若未指定代理，才并发比较系统已启用的代理。保留显式代理及空值。已审核的 GitHub 归档回退连续 12 秒低于 16 KiB/s 时停止，交回原 Git 错误。
+
 App 可整体复制分享；运行时只从包内 `Contents/Resources/CocoaPods` 读取网络支持资源。资源不完整时停止生成并列出实际查找位置；源码测试或 CLI 调用必须显式传入资源目录，默认也只查 Bundle 资源，不回退编译机源码目录。目标 Mac 仍需满足系统、架构及 CocoaPods / Xcode 环境要求；隔离验证不替代隔空投送后的真实启动与打包验收。
 
 ## 二、核心来源规则 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>

@@ -10,6 +10,8 @@
 
 本包为 Jobs Pod 二进制打包器 生成的临时宿主与消费 Demo 提供 [**CocoaPods**](https://cocoapods.org/) 安装网络环境。生成器将完整运行包复制到各工程的 `ScriptsByPods`；生成的 `Podfile` 按“网络适配 → 已审核源码归档回退 → 公共 Specs 选择”同步加载，不依赖其它仓库的路径。
 
+Git 引用探测达到 3 秒或失败时，若未指定代理，才并发比较系统已启用的代理。保留显式代理及空值。已审核的 GitHub 归档回退连续 12 秒低于 16 KiB/s 时停止，交回原 Git 错误。
+
 ## 一、实际行为与边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 | 入口 | 实际行为 |

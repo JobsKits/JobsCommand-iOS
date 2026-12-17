@@ -12,7 +12,7 @@
 
 入口：[【MacOS】✍️IPA免编译重签.command](./【MacOS】✍️IPA免编译重签.command)。
 
-右键入口：[IPA 免编译重签 Finder 扩展](../../../OS@Extension/MacOS@Extension/【MacOS】JobsIPAResigner/README.md)，独立安装后仅对单个 `.ipa` 普通文件显示；点击后将所选文件传入交互式终端。
+右键入口：[IPA 免编译重签 Finder 扩展](<../../../OS@Extension/MacOS@Extension/【MacOS】IPA 免编译重签/README.md>)，独立安装后仅对单个 `.ipa` 普通文件显示；点击后将所选文件传入交互式终端。
 
 <span style="color:red"><b>重签成功会覆盖原 IPA，不自动保留旧版本。需要留存旧包时，运行前自行复制备份。</b></span>
 
@@ -85,13 +85,13 @@
 
 ### 3.3、<span id="finder-menu">Finder 右键运行</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-1、按[独立扩展说明](../../../OS@Extension/MacOS@Extension/【MacOS】JobsIPAResigner/README.md)安装并启用 `JobsIPAResigner`；总安装面板也可单独勾选此功能。
+1、按[独立扩展说明](<../../../OS@Extension/MacOS@Extension/【MacOS】IPA 免编译重签/README.md>)安装并启用 `JobsIPAResigner`；总安装面板也可单独勾选此功能。
 
 2、在 Finder 只选中一个普通 `.ipa` 文件，右键选择“IPA 免编译重签”。后缀大小写均可；其它后缀、文件夹、符号链接、多选和空白位置不显示。
 
 3、[**Terminal**](https://support.apple.com/guide/terminal/welcome/mac) 打开后先阅读自述并回车；所选 IPA 自动传入，随后关联工程、选择设备并重签。点击菜单本身不会直接替换文件或安装设备。
 
-扩展内携带完整重签脚本，可独立运行；菜单所选文件还会在执行前再次校验。描述文件优先使用用户已有的 Xcode 缓存；扩展的补充材料位置与日志见[脚本目录说明](../../../OS@Extension/MacOS@Extension/【MacOS】JobsIPAResigner/Scripts/README.md)。
+扩展内携带完整重签脚本，可独立运行；菜单所选文件还会在执行前再次校验。描述文件优先使用用户已有的 Xcode 缓存；扩展的补充材料位置与日志见[脚本目录说明](<../../../OS@Extension/MacOS@Extension/【MacOS】IPA 免编译重签/Scripts/README.md>)。
 
 ## 四、<span id="operation-flow">完整操作流程</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -215,7 +215,7 @@ flowchart TD
 
 设备安装流程的回车确认与字符取消已通过模拟测试，尚无本工具真实手机安装成功的验收记录。不同工程结构、Xcode 版本和设备状态仍需按实际安装结果确认。
 
-Finder 扩展的菜单过滤、路径传递、安装映射、临时 Debug 构建与打包脚本字节校验已通过；临时系统登记已清理，未安装启用扩展、刷新 Finder 或执行真实重签。右键和 Terminal 的实际交互需在安装后验收，详见[扩展验证说明](../../../OS@Extension/MacOS@Extension/【MacOS】JobsIPAResigner/README.md#diagnostics)。
+Finder 扩展的菜单过滤、路径传递、安装映射、临时 Debug 构建与打包脚本字节校验已通过；临时系统登记已清理，未安装启用扩展、刷新 Finder 或执行真实重签。右键和 Terminal 的实际交互需在安装后验收，详见[扩展验证说明](<../../../OS@Extension/MacOS@Extension/【MacOS】IPA 免编译重签/README.md#diagnostics>)。
 
 ## 七、<span id="faq">常见问题</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -248,5 +248,7 @@ Finder 扩展的菜单过滤、路径传递、安装映射、临时 Debug 构建
 ## 八、运行规则补充（脚本统一） <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 本轮按所选职责准备必要依赖；健康工具直接复用，缺失/损坏才条件获取并刷新当前进程路径后复检。临时网络失败持续重试，Ctrl+C/EOF 或确定的本地、版本、许可错误停止；只读、未选及卸载不因检查触发安装。原生GUI安装、系统权限、目标SDK构建与设备流程尚待对应系统实机验证。
+
+Homebrew 下载按当前公网出口选源。仅中国大陆出口优先测试清华和中科大镜像。境外和地区未知时只测官方线路，低速或失败重试也不访问大陆镜像。跳过更新且无需下载时不探测。保留用户显式源，不改全局配置。 交互终端的退出码零绿、非零红，日志为纯文本。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>

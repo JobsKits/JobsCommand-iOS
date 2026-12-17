@@ -543,7 +543,7 @@ initialize_tests() {
   REAL_NODE="$(command -v node)" || exit 1
   TEST_ROOT="$(mktemp -d /private/tmp/jobs-codegraph-tests.XXXXXX)" || exit 1
   trap 'cleanup_tests; exit 130' INT TERM
-  /usr/bin/awk '$0 != "main \"$@\"" { print }' "$INSTALLER" > "$TEST_ROOT/definitions.zsh" || exit 1
+  /usr/bin/awk '$0 != "main \"$@\"" { gsub("/usr/bin/curl", "curl"); print }' "$INSTALLER" > "$TEST_ROOT/definitions.zsh" || exit 1
 }
 # 只删除本次测试拥有的明确临时目录。
 cleanup_tests() {
@@ -657,7 +657,7 @@ prepare_case() {
     npm_broken) print 0 > "$MOCK_STATE/npm_health" ;;
     node_recheck_failure) print 0 > "$MOCK_STATE/node_health"; print 0 > "$MOCK_STATE/node_repair_ok" ;;
     doctor_failure) print 0 > "$MOCK_STATE/doctor" ;;
-    registry_failure) print 0 > "$MOCK_STATE/registry" ;;
+    registry_failure) print 0 > "$MOCK_STATE/codegraph"; print 0 > "$MOCK_STATE/registry" ;;
     install_failure) print 0 > "$MOCK_STATE/codegraph"; print 0 > "$MOCK_STATE/cg_install_ok" ;;
     install_recheck_failure) print 0 > "$MOCK_STATE/codegraph"; print 0 > "$MOCK_STATE/cg_health" ;;
     sample_init_failure) print 0 > "$MOCK_STATE/sample_init_ok" ;;
@@ -667,6 +667,13 @@ prepare_case() {
 # 只替换输入、系统安装与配置落盘边界；依赖检查和失败传播保留原实现。
 execute_mock_case() {
   source "$TEST_ROOT/definitions.zsh" || exit 1
+  jobs_brew_routes() { print -r -- pinned; }
+  # 未预期的下载只记轨迹并使测试失败，不向公网发送请求。
+  curl() { print -r -- unexpected-curl >> "$MOCK_TRACE"; return 99; }
+  jobs_npm_source() {
+    print -r -- "npm:select-source $1" >> "$MOCK_TRACE"
+    JOBS_PACKAGE_SOURCE='https://registry.npmmirror.com'
+  }
   # 测试不需要用户输入，自述只记入轨迹。
   show_script_intro_and_wait() { print -r -- intro >> "$MOCK_TRACE"; }
   # 将运行态全部限制在本场景目录。
@@ -722,10 +729,21 @@ assert_once() {
 # 检查分支行为，而不是只看最终退出码。
 assert_case_behavior() {
   local case_name="$1" result="$2"
+  assert_absent 'unexpected-curl' || return 1
+  case "$case_name" in
+    endpoint_missing|consecutive_missing|registry_failure|install_failure|install_recheck_failure)
+      assert_once 'npm:select-source @colbymchenry%2fcodegraph' && assert_once 'npm:ping ' &&
+        assert_contains 'npm:ping --registry https://registry.npmmirror.com/' || return 1
+      if [[ "$case_name" != registry_failure ]]; then
+        assert_once "npm:install --global --prefix $MOCK_CG_PREFIX --registry https://registry.npmmirror.com/" || return 1
+      fi
+      ;;
+    *) assert_absent 'npm:select-source' && assert_absent 'npm:ping ' || return 1 ;;
+  esac
   case "$case_name" in
     healthy|healthy_node26|endpoint_missing|consecutive_missing|node_broken|npm_broken|node_too_old)
       (( result == 0 )) || return 1
-      assert_contains 'brew:doctor' && assert_contains 'npm:ping ' && assert_contains 'save-codegraph-env' || return 1
+      assert_contains 'brew:doctor' && assert_contains 'save-codegraph-env' || return 1
       ;;
     *) (( result != 0 )) && assert_absent 'save-codegraph-env' || return 1 ;;
   esac

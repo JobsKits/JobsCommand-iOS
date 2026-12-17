@@ -41,7 +41,7 @@
 | 系统工具 | macOS、普通用户、bash / curl / git 可执行，CLT 开发目录及 clang / make 版本 | CLT 可确认打开系统安装窗口，完成后须重跑；其它基础异常停止 |
 | [**Homebrew**](https://brew.sh/) | 版本、真实前缀、shellenv、config、doctor | 按用户选择安装位置并复检；doctor 非零停止下游 |
 | [**Node.js**](https://nodejs.org) | 独立检查版本，实际执行 JavaScript、加载内置模块 | 先复用 PATH 或 Brew 的健康成套环境；全不可用时安装或重装 node@24 |
-| [**npm**](https://docs.npmjs.com/) | 独立检查版本、配置前缀、全局根目录、官方 registry ping | 本地损坏随 Node 定点修复；网络失败停止，不关闭 TLS 校验 |
+| [**npm**](https://docs.npmjs.com/) | 独立检查版本、配置前缀、全局根目录，确认安装后再对所选 registry 执行 ping | 本地损坏随 Node 定点修复；网络失败停止，不关闭 TLS 校验 |
 | CodeGraph | 官方 scoped 包身份、版本、init / index 帮助，真实样例建图和数据库完整状态 | 明确确认后安装官方包，再次执行同样检查；失败停止 |
 
 每层都验证真实可执行性，不能只判断命令存在。修复最多一次，复检失败不继续下游。
@@ -60,13 +60,15 @@
 
 5、健康官方 npm 安装可复用。全新安装或选择更新时，使用当前用户的 `.local/share/jobs-codegraph` 独立 npm 前缀，保留原全局安装，不运行 `sudo npm`。
 
-实际安装命令结构如下，路径变量由脚本解析：
+显式源、认证和离线配置保持原样。未自定义时，脚本仅在要安装或升级时测量公开索引。大陆出口优先 [npmmirror](https://npmmirror.com/)，境外和地区未知时仅测 [npm](https://www.npmjs.com/)，低速或失败也不切入大陆镜像。
+
+安装命令中的路径和选源参数由脚本解析。
 
 ```shell
 "$NPM_BIN" install \
   --global \
   --prefix "$CODEGRAPH_PREFIX" \
-  --registry https://registry.npmjs.org/ \
+  "${registry_args[@]}" \
   --include=optional \
   --engine-strict \
   --fetch-retries=1 \
@@ -87,5 +89,7 @@
 - 开发验证包括 zsh 静态检查、隔离假命令分支测试及现有 CLI 临时样例；未以测试名义实际安装或升级 Homebrew / npm 包。真实安装需用户运行脚本确认。
 
 **终端配色保护：** 独立运行时，在支持完整保存与恢复配色的交互终端中临时使用黑底白字及统一强调色；正常结束、失败或可捕获中断后恢复进入前的配色，不修改终端全局偏好或 Shell 启动配置。不支持完整保护、无交互终端、`NO_COLOR`、既有纯文本模式和 Sourcetree 场景不切换配色，并沿用纯文本输出约定。强制终止（如 `kill -9`）无法由脚本自身保证恢复，请使用运行时显示的独立恢复入口。
+
+Homebrew 下载按当前公网出口选源。仅中国大陆出口优先测试清华和中科大镜像。境外和地区未知时只测官方线路，低速或失败重试也不访问大陆镜像。跳过更新且无需下载时不探测。保留用户显式源，不改全局配置。 交互终端的退出码零绿、非零红，日志为纯文本。
 
 <a id="🔚" href="#前言" style="font-size:17px; color:green; font-weight:bold;">我是有底线的➤点我回到首页</a>
