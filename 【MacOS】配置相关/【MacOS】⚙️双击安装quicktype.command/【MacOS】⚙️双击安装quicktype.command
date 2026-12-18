@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】⚙️双击安装quicktype.command
-# - 核心用途：执行“⚙️双击安装quicktype”对应的本机环境配置任务。
-# - 影响范围：可能安装、更新或修改当前用户的工具链与配置文件。
+# - 用途与影响：准备 Homebrew、Node.js 和 npm，安装或更新 quicktype 并检查命令。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 # =====================================================================
 # Jobs 标准化脚本外壳
@@ -792,7 +791,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1552,25 +1551,18 @@ jobs_brew_stop_failed_install() {
 # <<< Jobs Homebrew install choice <<<
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" && pwd)"
 SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "$0")"
@@ -1738,15 +1730,14 @@ brew_install_or_upgrade() {
 }
 # 展示脚本用途和影响范围，并在执行前等待用户确认。
 show_script_intro_and_wait() {
-  clear
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
+  [[ -t 1 ]] && jobs_prompt_color_ready && clear
   print -r -- '脚本名称：【MacOS】⚙️双击安装quicktype.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“⚙️双击安装quicktype”对应的本机环境配置任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能安装、更新或修改当前用户的工具链与配置文件。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
-  echo "" | jobs_intro_style body
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 1
+  print -r -- '准备 Homebrew、Node.js 和 npm，安装或更新 quicktype 并检查命令。' | jobs_intro_style body
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 仅解析公网出口地区，不输出或保存 IP。
 jobs_download_region() {
@@ -1936,21 +1927,6 @@ run_original_logic() {
           info_echo "✅ fzf 已安装"
       fi
   }
-  # ================================== 自述说明 ==================================
-  print_readme() {
-      bold_echo "🚀 Quicktype 自动安装 / 升级脚本" | jobs_intro_style title
-      echo | jobs_intro_style body
-      note_echo "本脚本将执行以下操作：" | jobs_intro_style title
-      gray_echo "  1) 检查并安装 / 更新 Homebrew" | jobs_intro_style body
-      gray_echo "  2) 使用 Homebrew 检查并安装 / 升级 Node.js + npm" | jobs_intro_style body
-      gray_echo "  3) 使用 Homebrew 检查并安装 / 升级 fzf" | jobs_intro_style body
-      gray_echo "  4) 使用 npm 全局安装 / 升级 quicktype" | jobs_intro_style body
-      gray_echo "  5) 完成后打印 quicktype 版本号" | jobs_intro_style body
-      echo | jobs_intro_style body
-      warm_echo "⚠ 过程中可能会请求 sudo 密码（用于 npm 全局安装 / 升级 quicktype）" | jobs_intro_style body
-      echo | jobs_intro_style body
-      read -r "?$(jobs_prompt_render "👉 按回车继续执行，或 Ctrl + C 取消...")" _
-  }
   # ================================== Homebrew 安装 & 升级封装 ==================================
   ensure_homebrew_and_upgrade() {
       install_homebrew
@@ -2027,7 +2003,6 @@ run_original_logic() {
   }
   # ================================== main 入口 ==================================
   main() {
-      print_readme
       ensure_homebrew_and_upgrade
       ensure_node_and_npm
       ensure_fzf_with_upgrade

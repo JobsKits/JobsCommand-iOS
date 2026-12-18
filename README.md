@@ -70,6 +70,8 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
+交互终端的首屏自述使用绿色，直接按回车继续。输入文字或空格后会重新提示，按 `Ctrl+C` 或结束输入可取消。业务选项和危险操作另行确认。无颜色终端使用纯文本。
+
 本仓脚本用于处理 [**CocoaPods**](https://cocoapods.org/)、[**Xcode**](https://developer.apple.com/xcode)、Git、打包和常用维护任务。普通入口按各包要求放到项目根目录；Xcode 当前工程入口由共享脚本包直接运行，无需复制进每个工程。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、适用场景 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->

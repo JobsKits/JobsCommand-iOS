@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】♻️放回本地Pod的podspec.command
-# - 核心用途：执行“♻️放回本地Pod的podspec”对应的移动端项目自动化任务。
-# - 影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。
+# - 用途与影响：将所选目录中的 podspec、JobsPodspecKit.rb 与 Podfile 配置放回本地 Pod，可能覆盖已有文件。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 
 # >>> Jobs terminal style protection v1 >>>
@@ -525,7 +524,7 @@ jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
 # 只展示提示选项；不读取答案、不改变默认值、返回码或业务环境。
 # URL仅供显示；纯文本日志传color=0。
@@ -856,25 +855,18 @@ jobs_prompt_tee() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 RED='\033[31m'
 GREEN='\033[32m'
@@ -896,26 +888,6 @@ JOBS_KIT_REPLACED_COUNT=0
 JOBS_KIT_SKIPPED_COUNT=0
 PODFILE_REPLACED_COUNT=0
 PODFILE_SKIPPED_COUNT=0
-# 展示脚本用途和影响范围，并在执行前等待用户确认。
-print_intro() {
-    printf "${BLUE}============================================================${NC}\n" | jobs_intro_style title
-    printf "${BLUE} 放回本地 Pod 的 CocoaPods 相关文件${NC}\n" | jobs_intro_style title
-    printf "${BLUE}============================================================${NC}\n" | jobs_intro_style title
-    printf "\n" | jobs_intro_style body
-    printf "功能说明：\n" | jobs_intro_style body
-    printf "1. 第一步拖入管理本地 Pod 的文件夹。脚本会在该目录下最多向下一层查找 .podspec。\n" | jobs_intro_style body
-    printf "2. 第二步拖入装有 .podspec 的文件夹。脚本会读取该目录直接包含的 .podspec，以及一级子文件夹里的 .podspec。\n" | jobs_intro_style body
-    printf "3. 脚本会按 .podspec 文件名精确匹配，把来源 .podspec 放回本地 Pod 目录中已有的同名 .podspec。\n" | jobs_intro_style body
-    printf "4. 如果来源 .podspec 同目录存在 JobsPodspecKit.rb，会同步放回到目标 .podspec 同目录：目标已有则覆盖，目标没有则创建。\n" | jobs_intro_style body
-    printf "5. 不会创建新的 .podspec、Podfile、Podfile.deps、Podfile.lock；这些文件只替换已经存在的同名目标文件。\n" | jobs_intro_style body
-    printf "6. Podfile、Podfile.deps、Podfile.lock 会逐个询问：直接回车跳过，输入任意字符后回车才替换。\n" | jobs_intro_style body | jobs_prompt_filter
-    printf "7. Podfile 三件套默认从本地 Pod 管理目录的上层目录寻找；默认位置不存在时，会要求你拖入目标文件或包含目标文件的文件夹。\n" | jobs_intro_style body
-    printf "8. 支持拖入路径中的空格、引号、反斜杠转义、~，并会尽量解析 Finder 替身和 Unix 软链接。\n" | jobs_intro_style body
-    printf "\n" | jobs_intro_style body
-    printf "${YELLOW}按回车开始执行...${NC}" | jobs_intro_style body | jobs_prompt_filter 1
-    read -r USER_CONFIRM
-    printf "\n" | jobs_intro_style body
-}
 # 检查当前运行条件是否满足后续流程要求。
 is_blank_input() {
     local INPUT_TEXT="$1"
@@ -1569,25 +1541,23 @@ print_result() {
 }
 # 打印脚本内置自述，并按运行入口决定是否等待用户确认。
 show_script_intro_and_wait() {
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
   print -r -- '脚本名称：【MacOS】♻️放回本地Pod的podspec.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“♻️放回本地Pod的podspec”对应的移动端项目自动化任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
+  print -r -- '将所选目录中的 podspec、JobsPodspecKit.rb 与 Podfile 配置放回本地 Pod，可能覆盖已有文件。' | jobs_intro_style body
   if [[ ! -t 0 ]]; then
     print -u2 -r -- '当前没有可交互输入，请在终端中重新运行。'
     return 1
   fi
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 130
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 执行入口下沉后的完整业务流程和控制逻辑。
 run_main_business_flow() {
     # 注册退出处理，确保异常中断时仍能执行必要收尾。
     trap cleanup_temp_files EXIT
 
-    # 执行当前流程中的独立业务步骤：print_intro。
-    print_intro
     # 执行当前流程中的独立业务步骤：read_local_pods_dir。
     read_local_pods_dir
     # 执行当前流程中的独立业务步骤：read_podspec_source_dir。

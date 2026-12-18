@@ -1160,12 +1160,10 @@ CODEGRAPH_PACKAGE="@colbymchenry/codegraph"
 NPM_REGISTRY=""
 # 输出支持纯文本降级的脚本说明。
 intro_line() {
-  local role="$1" message="$2" color=34
-  [[ "$role" != title ]] || color="1;31"
-  if [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != dumb && -z "${NO_COLOR+x}" ]]; then
-    printf '\033[%sm%s\033[0m\n' "$color" "$message"
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
+    printf '\033[0;32m%s\033[0m\n' "$2"
   else
-    print -r -- "$message"
+    print -r -- "$2"
   fi
 }
 # 在任何写入前说明用途、影响与取消方式。
@@ -1185,7 +1183,11 @@ show_script_intro_and_wait() {
     exit 2
   fi
   [[ -t 0 ]] || { print -u2 -r -- "✖ 请在可交互终端运行，尚未安装或写入配置。"; exit 1; }
-  IFS= read -r "?$(jobs_prompt_render "已了解用途与影响，按回车继续；Ctrl+C 取消：")" _ || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 确认后初始化路径、日志和当前会话选项。
 initialize_runtime() {

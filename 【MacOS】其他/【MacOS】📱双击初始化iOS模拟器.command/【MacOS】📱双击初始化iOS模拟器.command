@@ -789,7 +789,7 @@ jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
 # ✅ 日志输出函数
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1402,25 +1402,18 @@ jobs_brew_install_or_exit() {
 # <<< Jobs Homebrew install choice <<<
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 
 # 展示彩色日志，持久记录仅保存去色文本。
@@ -2019,16 +2012,11 @@ sim_log() {
 }
 # 按 Jobs 标准显示自述，非完整终端自动降级为纯文本。
 sim_intro_line() {
-    local role="$1" message="$2"
-    if [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != dumb && -z "${NO_COLOR+x}" ]]; then
-        if [[ "$role" == title ]]; then
-            printf '\033[1;31m%s\033[0m\n' "$message"
-        else
-            printf '\033[0;34m%s\033[0m\n' "$message"
-        fi
-    else
-        print -r -- "$message"
-    fi
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
+    printf '\033[0;32m%s\033[0m\n' "$2"
+  else
+    print -r -- "$2"
+  fi
 }
 # 在任何真实动作前解析只读入口，并对交互入口完成终端检查和首次确认。
 sim_confirm_entry() {
@@ -2042,12 +2030,11 @@ sim_confirm_entry() {
         sim_log '✖ 当前没有可交互终端，请通过 Finder 入口或 Terminal 运行；不会创建模拟器。'
         exit 1
     fi
-    local answer=""
-    IFS= read -r "?$(jobs_prompt_render "已了解影响，直接回车继续；输入任意字符取消：")" answer || exit 130
-    if [[ -n "$answer" ]]; then
-        sim_log '➤ 已取消，未创建模拟器。'
-        exit 0
-    fi
+    local jobs_intro_reply
+    while true; do
+      IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+      [[ -z "$jobs_intro_reply" ]] && break
+    done
 }
 # 清理本次私有临时文件，不触碰 CoreSimulator 或其它会话。
 sim_cleanup() {
@@ -2695,10 +2682,10 @@ show_script_intro_and_wait() {
     sim_prepare_context
     sim_intro_line title '━━━━━━━━━━ 双击初始化 iOS 模拟器 ━━━━━━━━━━'
     sim_intro_line body "当前脚本：${SCRIPT_PATH}"
-    jobs_prompt_output sim_intro_line body '1、优先显示有可搭配系统的机型，选好型号后只列匹配的系统。用 ↑/↓ 或 Tab 选择，回车选定。'
+    sim_intro_line body '1、优先显示有可搭配系统的机型，选好型号后只列匹配的系统。用 ↑/↓ 或 Tab 选择，回车选定。'
     sim_intro_line body '2、初始化前按原策略检查构建与模拟器状态；强制关闭现有设备必须输入 YES。'
-    jobs_prompt_output sim_intro_line body '3、自检 Homebrew / fzf；缺少时安装，已有依赖的升级回车跳过、输入任意字符执行。'
-    jobs_prompt_output sim_intro_line body '4、系统选择时 ← 返回型号，Esc / Ctrl+C 取消。选好系统后输入名称并回车创建，留空用默认名，Ctrl+C 停止。--help / --check 只读。'
+    sim_intro_line body '3、自检 Homebrew / fzf；缺少时安装，已有依赖的升级回车跳过、输入任意字符执行。'
+    sim_intro_line body '4、系统选择时 ← 返回型号，Esc / Ctrl+C 取消。选好系统后输入名称并回车创建，留空用默认名，Ctrl+C 停止。--help / --check 只读。'
     sim_intro_line body "日志位置：${LOG_FILE}（确认后创建；只读入口不写日志）"
     sim_confirm_entry "$@"
 }

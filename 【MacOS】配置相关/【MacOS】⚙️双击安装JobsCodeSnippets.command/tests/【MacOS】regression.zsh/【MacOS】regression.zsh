@@ -969,35 +969,32 @@ CASE_ID=""
 # 展示测试影响范围，确认后才创建夹具。
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 
 # 为当前隔离用例提供 show_script_intro_and_wait 替身，只记录或模拟约定结果。
 show_script_intro_and_wait() {
-  print -r -- '================ JobsCodeSnippets 隔离回归 ================' | jobs_intro_style title
+  print -r -- 'JobsCodeSnippets 隔离回归' | jobs_intro_style title
   print -r -- '1、用临时 HOME 和本地 Git 仓库验证安装、升级、暂存状态及失败保护。' | jobs_intro_style body
   print -r -- '2、只在测试夹具创建提交；不联网，不操作真实 CodeSnippets 或源仓提交。' | jobs_intro_style body
   print -r -- '3、测试日志与现场保留在系统临时目录，结束时显示路径。' | jobs_intro_style body
   print -r -- '取消：Ctrl+C；输入结束也会停止。' | jobs_intro_style body
-  read -r "?$(jobs_prompt_render '已了解用途与影响，按回车运行：')" || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 
 # 校验测试入口，避免误把参数当作筛选条件。

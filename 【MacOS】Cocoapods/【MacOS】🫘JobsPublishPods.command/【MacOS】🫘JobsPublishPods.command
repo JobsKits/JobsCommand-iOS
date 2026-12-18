@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】🫘JobsPublishPods.command
-# - 核心用途：执行“🫘JobsPublishPods”对应的移动端项目自动化任务。
-# - 影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。
+# - 用途与影响：核对 podspec、Git 标签和 Trunk 登录状态，向 CocoaPods 发布组件。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 # =====================================================================
 # Jobs 标准化脚本外壳
@@ -796,7 +795,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1805,25 +1804,18 @@ jobs_brew_stop_failed_install() {
 # <<< Jobs Homebrew install choice <<<
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" && pwd)"
 SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "$0")"
@@ -1991,15 +1983,14 @@ brew_install_or_upgrade() {
 }
 # 展示脚本用途和影响范围，并在执行前等待用户确认。
 show_script_intro_and_wait() {
-  clear
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
+  [[ -t 1 ]] && jobs_prompt_color_ready && clear
   print -r -- '脚本名称：【MacOS】🫘JobsPublishPods.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“🫘JobsPublishPods”对应的移动端项目自动化任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
-  echo "" | jobs_intro_style body
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 1
+  print -r -- '核对 podspec、Git 标签和 Trunk 登录状态，向 CocoaPods 发布组件。' | jobs_intro_style body
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 执行已经拆分完成的独立业务步骤。
 run_original_logic() {
@@ -2040,35 +2031,6 @@ run_original_logic() {
   # 封装 init_log 对应的独立处理逻辑。
   init_log() {
     : > "$LOG_FILE"  # 清空旧日志
-  }
-  # ================================== 自述 & 确认 ==================================
-  show_intro_and_wait() {
-    bold_echo "========== CocoaPods 发布辅助脚本 (${SCRIPT_BASENAME}) ==========" | jobs_intro_style title
-    gray_echo "脚本路径: $SCRIPT_PATH" | jobs_intro_style body
-    gray_echo "日志文件: $LOG_FILE" | jobs_intro_style body
-    echo | jobs_intro_style body
-
-    note_echo "本脚本将执行以下步骤：" | jobs_intro_style title
-    note_echo "1) 自检 Homebrew，如无则安装；可选更新。" | jobs_intro_style body
-    note_echo "2) 通过 Homebrew 安装/升级 fzf。" | jobs_intro_style body
-    note_echo "3) 在脚本当前目录查找 *.podspec，多文件时用 fzf 选择；没有就循环让你输入路径。" | jobs_intro_style body
-    note_echo "4) 如果检测到 Git 仓库且当前 HEAD 有 tag，则把该 tag 写入 podspec 的 version 字段。" | jobs_intro_style body
-    note_echo "5) 解析选中的 podspec，读取 name 和 version，仅作为信息展示。" | jobs_intro_style body
-    note_echo "6) 执行 pod lib lint --allow-warnings，仅 lint 通过才继续（可选）。" | jobs_intro_style body
-    note_echo "7) 检测是否已经登录 CocoaPods trunk：" | jobs_intro_style body
-    note_echo "   - 已登录：跳过 pod trunk register，不再询问。" | jobs_intro_style body
-    note_echo "   - 未登录：只在首次时询问是否执行 pod trunk register。" | jobs_intro_style body
-    note_echo "8) 执行 pod trunk push <podspec> --allow-warnings，把 Pod 推到 trunk。" | jobs_intro_style body
-    note_echo "9) 最后执行 pod trunk info <name> 查看远端信息。" | jobs_intro_style body
-    echo | jobs_intro_style body
-    warm_echo "建议先确认：" | jobs_intro_style title
-    warm_echo "1) 当前 git 分支正确，代码已提交。" | jobs_intro_style body
-    warm_echo "2) 如需用 Git tag 控制版本号，HEAD 已打好 tag。" | jobs_intro_style body
-    warm_echo "3) 若之前从未注册过 trunk，本次可能需要进行一次 pod trunk register。" | jobs_intro_style body
-    echo | jobs_intro_style body
-
-    read -r "?$(jobs_prompt_render "按 [Enter] 继续执行，或按 Ctrl+C 终止脚本... ")" _
-    echo | jobs_intro_style body
   }
   # ================================== 工具函数 ==================================
   get_cpu_arch() {
@@ -2438,7 +2400,6 @@ RUBY
   # ================================== main ==================================
   main() {
     init_log
-    show_intro_and_wait
 
     # 1. 自检 / 安装 Homebrew + fzf
     install_fzf || return $?

@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】⬆️Pod_Update.command
-# - 核心用途：在目标 Podfile 所在目录执行一次依赖更新，网络选择由工程自己的适配入口负责。
-# - 影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。
+# - 用途与影响：在目标 Podfile 目录执行 pod update，更新依赖与锁文件。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 # =====================================================================
 # Jobs 标准化脚本外壳
@@ -792,7 +791,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1550,25 +1549,18 @@ jobs_brew_stop_failed_install() {
 # <<< Jobs Homebrew install choice <<<
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" && pwd)"
 SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "$0")"
@@ -1736,15 +1728,14 @@ brew_install_or_upgrade() {
 }
 # 展示脚本用途和影响范围，并在执行前等待用户确认。
 show_script_intro_and_wait() {
-  clear
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
+  [[ -t 1 ]] && jobs_prompt_color_ready && clear
   print -r -- '脚本名称：【MacOS】⬆️Pod_Update.command' | jobs_intro_style title
-  print -r -- '核心用途：在目标 Podfile 所在目录执行一次依赖更新，网络选择由工程自己的适配入口负责。' | jobs_intro_style body
-  print -r -- '影响范围：可能修改项目依赖、生成文件、构建产物或开发工具配置。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
-  echo "" | jobs_intro_style body
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 130
+  print -r -- '在目标 Podfile 目录执行 pod update，更新依赖与锁文件。' | jobs_intro_style body
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 执行已经拆分完成的独立业务步骤。
 run_original_logic() {
@@ -1784,18 +1775,6 @@ run_original_logic() {
   # ✅ 基础路径配置
   BASE_DIR="$(cd "$(dirname "$0")" && pwd -P)"
   readonly BASE_DIR
-  # ✅ 自述信息
-  print_intro() {
-    clear
-    note_echo "🛠️ 脚本功能简介：" | jobs_intro_style title
-    note_echo "➤ 自动判断当前目录是 iOS 工程还是 Flutter 工程" | jobs_intro_style body
-    note_echo "➤ 由目标 Podfile 在同次进程中验证网络、选择 Specs 并下载" | jobs_intro_style body
-    note_echo "➤ 支持 Apple Silicon 使用 Rosetta 执行 pod update" | jobs_intro_style body
-    note_echo "➤ 更新成功后自动创建桌面 .xcworkspace 快捷方式" | jobs_intro_style body
-    warn_echo "📌 请确保已安装并激活 CocoaPods / Ruby" | jobs_intro_style body
-    echo "" | jobs_intro_style body
-    read "?$(jobs_prompt_render "👉 按下回车键继续执行，或 Ctrl+C 取消...")"
-  }
   # 只确认目标工程已有接入，不注入或修改未知 Podfile。
   jobs_describe_project_network() {
     local project_root="$1" scripts network_dir source_dir module_file
@@ -1879,7 +1858,6 @@ run_original_logic() {
   }
   # ✅ 主函数入口
   main() {
-      print_intro                         # ✅ 自述信息
       detect_and_update_project_type      # ✅ 判断当前工程类型并执行更新
   }
 

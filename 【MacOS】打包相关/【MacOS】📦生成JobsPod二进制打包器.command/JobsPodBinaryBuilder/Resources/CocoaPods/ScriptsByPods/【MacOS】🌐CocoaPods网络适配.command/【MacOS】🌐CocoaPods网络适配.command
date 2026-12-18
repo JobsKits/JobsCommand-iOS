@@ -859,15 +859,10 @@ LOG_FILE=''
 
 # 渲染固定自述；非彩色终端保持纯文本。
 intro_line() {
-  local role="$1" message="$2"
-  if [[ -t 1 && -n "${TERM:-}" && "${TERM:-}" != dumb && -z "${NO_COLOR+x}" ]]; then
-    if [[ "$role" == title ]]; then
-      print -r -- $'\033[1;31m'"$message"$'\033[0m'
-    else
-      print -r -- $'\033[0;34m'"$message"$'\033[0m'
-    fi
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
+    printf '\033[0;32m%s\033[0m\n' "$2"
   else
-    print -r -- "$message"
+    print -r -- "$2"
   fi
 }
 # 先说明只读边界，确认前不创建日志或发送网络请求。
@@ -885,9 +880,11 @@ show_script_intro_and_wait() {
     exit 2
   fi
   [[ -t 0 ]] || { print -u2 -r -- '请在可交互终端运行本诊断。'; exit 2; }
-  local answer=''
-  read -r "?$(jobs_prompt_render '👉 按回车开始只读诊断，输入其它内容取消：')" answer || exit 2
-  [[ -z "$answer" ]] || exit 0
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 2
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 确认后按脚本目录定位工程，兼容中文和空格路径。
 initialize_runtime() {

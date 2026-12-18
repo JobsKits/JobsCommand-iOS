@@ -1,8 +1,7 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】⚙️双击任何来源安装.command
-# - 核心用途：执行“⚙️双击任何来源安装”对应的本机环境配置任务。
-# - 影响范围：可能安装、更新或修改当前用户的工具链与配置文件。
+# - 用途与影响：检查 SIP 并尝试放宽系统应用来源限制，影响整机安全设置。
 # - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
 # =====================================================================
 # Jobs 标准化脚本外壳
@@ -792,7 +791,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # >>> Jobs Homebrew install choice >>>
 # 输出安装诊断，避免混入返回的命令路径。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
@@ -1550,25 +1549,18 @@ jobs_brew_stop_failed_install() {
 # <<< Jobs Homebrew install choice <<<
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" && pwd)"
 SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "$0")"
@@ -1736,15 +1728,14 @@ brew_install_or_upgrade() {
 }
 # 输出 show readme and wait 对应的说明与结果。
 show_script_intro_and_wait() {
-  clear
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
+  [[ -t 1 ]] && jobs_prompt_color_ready && clear
   print -r -- '脚本名称：【MacOS】⚙️双击任何来源安装.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“⚙️双击任何来源安装”对应的本机环境配置任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能安装、更新或修改当前用户的工具链与配置文件。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
-  echo "" | jobs_intro_style body
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 130
+  print -r -- '检查 SIP 并尝试放宽系统应用来源限制，影响整机安全设置。' | jobs_intro_style body
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 执行 run original logic 对应的独立业务步骤。
 run_original_logic() {
@@ -1780,28 +1771,6 @@ run_original_logic() {
   bold_echo()      { log "\033[1m$1\033[0m"; }           # 📝 加粗
   # 输出 underline echo 对应级别的日志信息。
   underline_echo() { log "\033[4m$1\033[0m"; }           # 🔗 下划线
-  # ✅ 自述信息
-  print_intro() {
-    echo "" | jobs_intro_style body
-    info_echo  "==============================" | jobs_intro_style title
-    info_echo  "   Jobs Gatekeeper 解锁器 🛡️ " | jobs_intro_style title
-    info_echo  "==============================" | jobs_intro_style title
-    echo "" | jobs_intro_style body
-    info_echo "📌 本脚本用于启用 macOS 的『任何来源』安装权限。" | jobs_intro_style body
-    echo "" | jobs_intro_style body
-    warn_echo "⚠ macOS 13+ 需先关闭 SIP（系统完整性保护）后才能启用。" | jobs_intro_style body
-    echo "" | jobs_intro_style body
-    success_echo "✔ 如果你尚未关闭 SIP，请重启进入『恢复模式』执行：" | jobs_intro_style title
-    echo "   csrutil disable" | jobs_intro_style body
-    echo "" | jobs_intro_style body
-    gray_echo "✅ 验证方式：正常进入系统后，终端执行：csrutil status" | jobs_intro_style body
-    gray_echo "👉 应输出：System Integrity Protection status: disabled." | jobs_intro_style body
-    echo "" | jobs_intro_style body
-  }
-  # ✅  用户确认继续执行
-  wait_for_confirmation() {
-    read "?$(jobs_prompt_render "⏳ 按下回车继续执行脚本（将先检查是否已关闭 SIP）...")"
-  }
   # ✅ 检查 SIP 状态
   check_sip_status() {
     SIP_STATUS=$(csrutil status 2>/dev/null)
@@ -1834,8 +1803,6 @@ run_original_logic() {
   # ✅ 主函数
   main() {
     clear                                      # 🧹 清空终端界面，保持输出整洁
-    print_intro                                # 🖨️ 自述信息
-    wait_for_confirmation                      # ⏸️ 等待用户回车确认继续执行
     check_sip_status                           # ✅ 检查是否已关闭 SIP（系统完整性保护）
     enable_anywhere_permission                 # 🔓 启用「任何来源」安装权限
     open_system_setting                        # ⚙️ 打开系统设置供用户确认

@@ -902,17 +902,20 @@ log_message() {
 # 自述先于任何真实业务，普通动作的空输入一律跳过。
 show_script_intro_and_wait() {
   configure_runtime "$@" || { print -u2 -r -- '用法：脚本 [--check | --finder <iOS工程路径> | --help]'; exit 2; }
-  display_line '1;31' '================ JobsCodeSnippets 安装 / 升级 ================'
-  display_line '0;34' "1、目标：$CODE_SNIPPETS_PATH"
-  display_line '0;34' '2、缺失时安装；已有仓库时保存暂存、未暂存和未跟踪内容，再拉取合并。'
-  display_line '0;34' '3、不自动生成提交或推送；冲突恢复原状，保留副本供手动合并。'
-  display_line '0;34' '4、仅操作当前用户代码片段；成功后需要自行重新打开 Xcode。'
-  display_line '0;34' "日志：$LOG_FILE（--check / --help 不写日志）"
-  jobs_prompt_output display_line '0;34' '取消：按 Ctrl+C；执行选择直接回车跳过。'
+  display_line '0;32' '================ JobsCodeSnippets 安装 / 升级 ================'
+  display_line '0;32' "1、目标：$CODE_SNIPPETS_PATH"
+  display_line '0;32' '2、缺失时安装；已有仓库时保存暂存、未暂存和未跟踪内容，再拉取合并。'
+  display_line '0;32' '3、不自动生成提交或推送；冲突恢复原状，保留副本供手动合并。'
+  display_line '0;32' '4、仅操作当前用户代码片段；成功后需要自行重新打开 Xcode。'
+  display_line '0;32' "日志：$LOG_FILE（--check / --help 不写日志）"
+  display_line '0;32' '取消：按 Ctrl+C；执行选择直接回车跳过。'
   [[ "$RUN_MODE" != check && "$RUN_MODE" != help ]] || return 0
   [[ -t 0 ]] || { print -u2 -r -- '✖ 请在可交互 Terminal 中运行。'; exit 1; }
-  local answer=""
-  read -r "?$(jobs_prompt_render '已了解用途与影响，按回车继续；Ctrl+C 取消：')" answer || exit 1
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 1
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
   read -r "?$(jobs_prompt_render '安装 / 升级：直接回车跳过；输入任意字符后回车执行：')" answer || exit 1
   [[ -n "$answer" ]] && ACTION_APPROVED=1
   return 0

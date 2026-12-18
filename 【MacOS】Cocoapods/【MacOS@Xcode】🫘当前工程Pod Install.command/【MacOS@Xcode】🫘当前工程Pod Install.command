@@ -966,13 +966,9 @@ validate_declared_platform() {
 # 保持标题与正文层级，非彩色环境不输出 ANSI。
 print_intro_line() {
   if (( INTRO_COLOR )); then
-    if [[ "$1" == title ]]; then
-      printf '\033[1;31m%s\033[0m\n' "$2"
-    else
-      printf '\033[0;34m%s\033[0m\n' "$2"
-    fi
+    printf '\033[0;32m%s\033[0m\n' "$2"
   else
-    printf '%s\n' "$2"
+    print -r -- "$2"
   fi
 }
 # 展示精确目标并等待终端确认，只读检查在此安全结束。
@@ -989,11 +985,11 @@ show_script_intro_and_wait() {
   fi
   if [[ ! -t 0 ]]; then
     (( TERMINAL_HANDOFF == 0 )) || fail '终端没有可交互输入，已停止。' 64
-    jobs_prompt_output print_intro_line body '5、正在打开 Terminal；核对目标后输入 INSTALL 再回车安装，其它输入或 Ctrl+C 取消。'
+    print_intro_line body '5、正在打开 Terminal；核对目标后输入 INSTALL 再回车安装，其它输入或 Ctrl+C 取消。'
     open_terminal_and_run_script
     exit $?
   fi
-  jobs_prompt_output print_intro_line body '5、核对目标后精确输入 INSTALL 再回车；空行、其它输入或 Ctrl+C 均取消。'
+  print_intro_line body '5、核对目标后精确输入 INSTALL 再回车；空行、其它输入或 Ctrl+C 均取消。'
   local install_confirmation=""
   if ! IFS= read -r "install_confirmation?$(jobs_prompt_render '👉 确认目标后输入 INSTALL：')" < /dev/tty || [[ "$install_confirmation" != INSTALL ]]; then
     printf '\n%s\n' '[WARN] 未取得 INSTALL 确认，已停止。' >&2

@@ -524,7 +524,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
 # 只展示提示选项；不读取答案、不改变默认值、返回码或业务环境。
 # URL仅供显示；纯文本日志传color=0。
@@ -926,25 +926,18 @@ jobs_required_clt_tool() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 setopt NO_NOMATCH
 
@@ -1002,24 +995,16 @@ underline_echo() { log "\033[4m$1\033[0m"; }
 
 # 先展示用途与影响，并按本入口协议完成防误触确认。
 show_script_intro_and_wait() {
-  local current_arch=""
-  current_arch="$(uname -m)"
-  clear
-  highlight_echo "============================== 脚本自述 ==============================" | jobs_intro_style title
-  note_echo "当前脚本：${SCRIPT_PATH}" | jobs_intro_style body
+  [[ -t 1 ]] && jobs_prompt_color_ready && clear
   note_echo "核心用途：生成并启动 Xcode 编译耗时菜单栏工具。" | jobs_intro_style body
-  note_echo "主要能力：通过 Xcode Scheme Pre/Post Action 精准识别编译开始/结束，并在菜单栏与悬浮窗动态显示当前耗时。" | jobs_intro_style body
-  note_echo "兜底能力：未配置 Scheme Hook 时，仍会自动读取 DerivedData 的 .xcactivitylog 展示最近构建记录。" | jobs_intro_style body
-  note_echo "兼容策略：脚本会按当前 Mac 芯片原生编译，Apple Silicon 编译 arm64，Intel Mac 编译 x86_64。" | jobs_intro_style body
-  note_echo "兼容边界：公开资料显示 macOS Tahoe 26 是 Intel Mac 最后一个大版本；当前脚本按 macOS 13.0+ 部署目标编译，覆盖 Intel 最后支持线。" | jobs_intro_style body
   note_echo "运行策略：确认后会先结束内存里可能已开启的 ${APP_NAME}，清理旧 App Bundle，再重新编译并启动。" | jobs_intro_style body
   warn_echo "影响范围：仅写入 ${WORK_DIR} 与 ${LOG_FILE}，不修改 Xcode、不修改工程、不安装系统插件。" | jobs_intro_style body
   gray_echo "Hook 脚本：${HOOK_SCRIPT}" | jobs_intro_style body
-  gray_echo "当前机器架构：${current_arch}" | jobs_intro_style body
-  gray_echo "取消方式：按 Ctrl+C 终止；确认前不会生成或更新工具。" | jobs_intro_style body
-  highlight_echo "=======================================================================" | jobs_intro_style title
-  echo "" | jobs_intro_style body
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || exit 130
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 
 # 从脚本位置初始化日志和临时路径，不依赖启动目录。

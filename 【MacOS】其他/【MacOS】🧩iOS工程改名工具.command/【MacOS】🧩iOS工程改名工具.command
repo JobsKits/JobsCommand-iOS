@@ -525,7 +525,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题和正文统一绿色；非彩色终端输出纯文本。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
 # 只展示提示选项；不读取答案、不改变默认值、返回码或业务环境。
 # URL仅供显示；纯文本日志传color=0。
@@ -856,25 +856,18 @@ jobs_prompt_tee() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [[ -t 1 ]] && jobs_prompt_color_ready; then
     intro_color=1
   fi
-  /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
+  /usr/bin/awk -v color="$intro_color" '
     BEGIN { esc = sprintf("%c", 27) }
     {
       gsub(esc "\\[[0-9;]*m", "")
       gsub(/\\(033|e|x1[bB])\[[0-9;]*m/, "")
       if (!color || $0 ~ /^[[:space:]]*$/) { print; next }
-      numbered = ($0 ~ /^[[:space:]➤ℹ🔹✔⚠]*([0-9]+[、.)）]|[0-9]+️⃣|[-•])/)
-      heading = ($0 ~ /^[[:space:]]*#{1,6}[[:space:]]/ || $0 ~ /[：:][[:space:]]*$/ || $0 ~ /^[[:space:]]*[=━─-]{3}/)
-      title = (!numbered && (role == "title" || heading))
-      if (role == "auto" && !seen && !numbered) title = 1
-      if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc "[0;32m", $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_format "$intro_color" 1
 }
 SCRIPT_PATH="${0:A}"
 SCRIPT_DIR="${SCRIPT_PATH:h}"
@@ -986,23 +979,24 @@ clear_screen_if_possible() {
 show_script_intro_and_wait() {
   prepare_runtime_log
   clear_screen_if_possible
-  highlight_echo "══════════════════════════════ 脚本自述 ══════════════════════════════" | jobs_intro_style title
   note_echo "当前脚本：${SCRIPT_PATH}" | jobs_intro_style body
   note_echo "核心用途：iOS 工程改名；支持原地改名，也支持复制新副本后开版改名。" | jobs_intro_style body
   warn_echo "影响范围：会修改目标工程内文本、文件名、目录名，必要时重命名工程根目录。" | jobs_intro_style body
   warn_echo "开版模块：复制副本、清 Pods / lock / workspace、pod install、workspace 快捷方式均为可选。" | jobs_intro_style body
   warn_echo "跳过目录：.git、Pods、node_modules、.dart_tool、build、DerivedData。" | jobs_intro_style body
-  gray_echo "备份策略：直接回车跳过；输入任意字符后回车会先打包 zip。" | jobs_intro_style body | jobs_prompt_filter
+  gray_echo "备份策略：直接回车跳过；输入任意字符后回车会先打包 zip。" | jobs_intro_style body
   gray_echo "危险策略：删除类维护动作必须输入 YES 才会执行。" | jobs_intro_style body
   gray_echo "日志位置：${LOG_FILE}" | jobs_intro_style body
   gray_echo "取消方式：确认前或真实改名前按 Ctrl+C 终止。" | jobs_intro_style body
-  highlight_echo "═════════════════════════════════════════════════════════════════════" | jobs_intro_style title
-  echo "" | jobs_intro_style body
   if [[ ! -t 0 ]]; then
     error_echo "当前没有可交互输入，请在终端中双击或手动运行本脚本。"
     exit 1
   fi
-  read -r "_?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" || exit 130
+  local jobs_intro_reply
+  while true; do
+    IFS= read -r "jobs_intro_reply?$(jobs_prompt_render '直接按回车继续，Ctrl+C 取消：')" || exit 130
+    [[ -z "$jobs_intro_reply" ]] && break
+  done
 }
 # 初始化 zsh 运行选项。
 configure_shell_runtime() {
