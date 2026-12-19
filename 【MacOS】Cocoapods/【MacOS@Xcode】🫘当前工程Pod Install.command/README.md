@@ -2,15 +2,27 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [🔥 前言](#jobs-toc-heading-1)
+- [一、功能与作用范围](#jobs-toc-heading-2)
+- [二、Xcode 配置与日常使用](#jobs-toc-heading-3)
+- [三、终端参数与只读检查](#jobs-toc-heading-4)
+- [四、日志与失败处理](#jobs-toc-heading-5)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
-## 🔥 前言
+## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 前言</span><!-- jobs-toc:heading-end -->
 
 一个共享的 Xcode Behavior 为当前打开的 iOS 工程运行 `pod install`。选择菜单后打开 [**Terminal**](https://support.apple.com/guide/terminal/welcome/mac)，显示精确目标，完整输入大写 `INSTALL` 后回车安装；空行、其它输入、`Ctrl+C` 或输入结束均取消。工程不需要各自保存脚本副本。
 
-## 一、功能与作用范围 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、功能与作用范围 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 入口 / 模式 | 当前行为 |
 | --- | --- |
@@ -26,7 +38,7 @@
 - 只复用已有 CocoaPods，不安装或升级 CocoaPods、Ruby、[**Homebrew**](https://brew.sh/)，不执行构建、`pod update` 或全局 Specs 更新命令。
 - `pod install` 可能下载依赖、更新 `Pods/`、`Podfile.lock`、工作空间，并照常运行目标 Podfile 的安装钩子；现有辅助挂载、确认和失败策略仍由目标工程控制。
 
-## 二、Xcode 配置与日常使用 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、Xcode 配置与日常使用 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 1、在 `Xcode → Behaviors → Edit Behaviors… → Custom` 保留一个名为 `🫘当前工程 · Pod Install` 的行为，启用 `Run` 并选择[同目录主脚本](<./【MacOS@Xcode】🫘当前工程Pod Install.command>)；快捷键按个人习惯设置。
 
@@ -36,7 +48,7 @@
 
 Behaviors 属于 Xcode 用户设置。更换电脑或移动共享脚本包后重新选择主脚本；移动目标工程本身不需要重新创建 Behavior。只复制单个工程时，另行取得共享脚本包并完成上述配置。无 Xcode 上下文的双击会停止，需从 Behavior 调用或在终端明确传参。
 
-## 三、终端参数与只读检查 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、终端参数与只读检查 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 在本脚本包目录运行。下例的工程路径由调用时计算，按实际工程替换示例位置；路径可包含中文、空格和 emoji。
 
@@ -55,7 +67,7 @@ Behaviors 属于 Xcode 用户设置。更换电脑或移动共享脚本包后重
 
 `--terminal` 为一次性启动器内部标记，手动调用无需设置。`--check` 只验证路径定位及明确的平台声明，不验证 CocoaPods 健康、Podfile Ruby 语法、依赖解析或真实安装结果。
 
-## 四、日志与失败处理 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-5" data-jobs-toc="v2">四、日志与失败处理 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 每次确认后在系统临时目录创建权限受限的独立 `jobs-xcode-pod-install.log.*`，实际文件名在终端显示。不同窗口和工程的日志不互相覆盖；未确认或 `--check` 不创建安装日志。
 - 工程上下文缺失、路径不合法、没有邻近 Podfile、明确非 iOS 或 CocoaPods 不可用时报告原因并停止。没有 Podfile 时不会自动初始化、创建 Podfile 或搜索其它工程。

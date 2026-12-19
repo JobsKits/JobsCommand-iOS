@@ -2,7 +2,18 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [🔥 前言](#%E5%89%8D%E8%A8%80)
+- [一、功能覆盖](#jobs-toc-heading-2)
+- [二、参数与交互](#jobs-toc-heading-3)
+- [三、依赖、备份与限制](#jobs-toc-heading-4)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
@@ -12,7 +23,7 @@
 
 工程右键入口为“iOS / CocoaPods 辅助工具 → 安装 / 升级 JobsCodeSnippets”，由 `OS@Extension/MacOS@Extension/【MacOS】iOS 开发辅助工具` 提供。菜单在 Terminal 调用随包的同字节脚本；传入工程只用于校验资格，安装目标始终是当前用户公共 CodeSnippets。
 
-## 一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 安装目标为当前用户 Xcode 的 `UserData/CodeSnippets`；新安装按配置的 GitHub / Gitee 来源依次尝试，显示生效地址和目标。
 - 已安装仓库沿当前分支明确配置的上游更新；在私有候选副本内保存暂存、未暂存和未跟踪文件，拉取并合并，再恢复原改动与原暂存部分。
@@ -31,7 +42,7 @@
 
 生效地址仅表示本地 Git URL 规则展开；日志对 URL 凭据与查询参数脱敏。
 
-## 二、参数与交互 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、参数与交互 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 方式 | 行为 |
 | --- | --- |
@@ -46,7 +57,7 @@ zsh './【MacOS】⚙️双击安装JobsCodeSnippets.command' --check
 
 正常模式先阅读自述并回车；安装/升级选择直接回车跳过，输入任意字符后回车执行。`Ctrl+C` 可取消。更新完成后自行重新打开 Xcode。
 
-## 三、依赖、备份与限制 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、依赖、备份与限制 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 依赖 macOS 系统 zsh、健康 Git 和所选远端网络；不安装额外依赖。已有目标必须是无未完成操作的独立 Git 仓库，拒绝未知非空目录、链接、外部 Git 元数据、游离分支或没有明确上游的状态。
 

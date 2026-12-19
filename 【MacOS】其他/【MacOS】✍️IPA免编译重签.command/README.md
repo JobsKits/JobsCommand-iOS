@@ -2,11 +2,35 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [🔥 前言](#jobs-toc-heading-1)
+- [一、功能总览](#feature-overview)
+- [二、适用范围与准备条件](#requirements)
+- [三、运行方式](#run-methods)
+  - [3.1、双击运行](#double-click)
+  - [3.2、终端运行](#terminal-run)
+  - [3.3、Finder 右键运行](#finder-menu)
+- [四、完整操作流程](#operation-flow)
+  - [4.1、输入 IPA 与关联工程](#input-and-project)
+  - [4.2、选择设备](#device-selection)
+  - [4.3、恢复权限与匹配签名材料](#signing-materials)
+  - [4.4、材料不足时刷新 Xcode](#xcode-refresh)
+  - [4.5、重签、覆盖与安装](#resign-and-install)
+- [五、产物、日志与失败边界](#outputs-and-failures)
+- [六、验证方式与现有验证范围](#validation)
+- [七、常见问题](#faq)
+- [八、运行规则补充（脚本统一）](#jobs-toc-heading-17)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
-## 🔥 <font id=前言>前言</font>
+## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
 对已有、未加密的 [**iOS**](https://developer.apple.com/ios/) IPA 重新签名，保留原团队与 Bundle ID，不重新编译源码。脚本使用 [**Xcode**](https://developer.apple.com/xcode) 工具链和系统原生命令，分别处理主 App、扩展及嵌套动态代码；验证成功后替换原 IPA，再按确认结果直接安装到设备，无需额外的设备安装工具。
 
@@ -245,7 +269,7 @@ Finder 扩展的菜单过滤、路径传递、安装映射、临时 Debug 构建
 
 **终端配色保护：** 独立运行时，在支持完整保存与恢复配色的交互终端中临时使用黑底白字及统一强调色；正常结束、失败或可捕获中断后恢复进入前的配色，不修改终端全局偏好或 Shell 启动配置。不支持完整保护、无交互终端、`NO_COLOR`、既有纯文本模式和 Sourcetree 场景不切换配色，并沿用纯文本输出约定。强制终止（如 `kill -9`）无法由脚本自身保证恢复，请使用运行时显示的独立恢复入口。
 
-## 八、运行规则补充（脚本统一） <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-17" data-jobs-toc="v2">八、运行规则补充（脚本统一） <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 本轮按所选职责准备必要依赖；健康工具直接复用，缺失/损坏才条件获取并刷新当前进程路径后复检。临时网络失败持续重试，Ctrl+C/EOF 或确定的本地、版本、许可错误停止；只读、未选及卸载不因检查触发安装。原生GUI安装、系统权限、目标SDK构建与设备流程尚待对应系统实机验证。
 

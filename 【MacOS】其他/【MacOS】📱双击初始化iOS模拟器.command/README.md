@@ -2,11 +2,28 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [🔥 前言](#jobs-toc-heading-1)
+- [一、适用场景](#jobs-toc-heading-2)
+- [二、脚本信息](#jobs-toc-heading-3)
+- [三、运行方式](#jobs-toc-heading-4)
+- [四、执行流程](#jobs-toc-heading-5)
+- [五、交互规则](#jobs-toc-heading-6)
+- [六、执行前检查](#jobs-toc-heading-7)
+- [七、流程图](#jobs-toc-heading-8)
+- [八、常见问题](#jobs-toc-heading-9)
+- [九、风险边界](#jobs-toc-heading-10)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
-## 🔥 <font id=前言>前言</font>
+## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 <font id=前言>前言</font></span><!-- jobs-toc:heading-end -->
 
 > 这是一份双击脚本外部 README，面向运行前阅读；脚本运行后还会打印内置自述并等待确认，README 不替代脚本自身的防误触提示。
 
@@ -24,14 +41,14 @@
 
 双击入口与[右键模拟器功能](<../../../OS@Extension/MacOS@Extension/【MacOS】新建 iOS 模拟器/README.md>)共用机型兼容性和默认名称规则，均可独立运行。双击入口保留首屏授权、清场和依赖检查，选好系统后可自定义名称。桌面独立入口仍按自身菜单确认创建。
 
-## 一、适用场景 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、适用场景 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 需要快速创建一个指定 iPhone / iPad 型号 + 指定 iOS 版本组合的新模拟器。
 - 需要避免手动打开 `Devices and Simulators` 后逐项选择设备类型和 Runtime。
 - 需要在 iOS 调试前准备一个干净、命名清楚的新模拟器。
 - 需要温和处理没有 Booted 设备但 `Simulator.app` 仍残留的假后台状态。
 
-## 二、脚本信息 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、脚本信息 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 项目 | 说明 |
 | --- | --- |
@@ -44,7 +61,7 @@
 | 是否含高风险操作 | 是。强制关闭模拟器必须输入 `YES` |
 | 日志位置 | 系统临时目录中的 `【MacOS】📱双击初始化iOS模拟器.<进程编号>.log`，确认后创建；只读入口不写日志 |
 
-## 三、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 推荐方式：双击 `【MacOS】📱双击初始化iOS模拟器.command`。
 - 终端方式：
@@ -64,7 +81,7 @@
   /bin/zsh './【MacOS】📱双击初始化iOS模拟器.command' --check
   ```
 
-## 四、执行流程 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-5" data-jobs-toc="v2">四、执行流程 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 1、打印脚本内置自述，说明用途、影响范围、日志位置和取消方式。帮助与只读体检先分流，不进入后续清场和安装。
 
@@ -98,7 +115,7 @@
 
 11、正常创建只选择一轮型号和系统。Xcode 明确返回 `Incompatible device` 时，可选中「重新选择型号和系统」重选。其它错误停止流程，避免重复创建。
 
-## 五、交互规则 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-6" data-jobs-toc="v2">五、交互规则 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 脚本启动确认：直接回车继续，`Ctrl+C` 取消。
 - Homebrew / fzf 已安装时的更新升级：直接回车跳过，输入任意字符后回车执行。
@@ -108,14 +125,14 @@
 - 无匹配系统或组合不兼容时，选中「重新选择型号和系统」可返回型号列表，按 `Esc` 或 `Ctrl+C` 停止。
 - 无交互终端：无参数入口停止，`--help` / `--check` 仍可只读运行。
 
-## 六、执行前检查 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-7" data-jobs-toc="v2">六、执行前检查 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 确认本机已安装 [**Xcode**](https://developer.apple.com/xcode)，并安装过至少一个 iOS Simulator Runtime。
 - 如果正在编译项目，建议保持默认跳过清理，不要输入 `YES` 强制关闭模拟器。
 - 如果当前已有重要调试会话在模拟器里运行，不要输入 `YES`。
 - 首次运行如果需要安装 Homebrew / fzf，请确认网络可用。
 
-## 七、流程图 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-8" data-jobs-toc="v2">七、流程图 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 ```mermaid
 graph TD
@@ -155,7 +172,7 @@ graph TD
   O --> P([结束])
 ```
 
-## 八、常见问题 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-9" data-jobs-toc="v2">八、常见问题 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 没有看到可选设备：
 
@@ -181,7 +198,7 @@ graph TD
 
   完整型号与 Runtime 的支持名单是两回事。所有机型仍可查看，兼容性只影响推荐顺序；选定型号后匹配系统，并打印“本机已装 N 个 iOS 系统，其中 M 个匹配该型号”。本机 88 个机型中 25 个（iPhone 8 / 7 / 6s、iPad Air 2 等）没有可搭配的已装系统，列表中带“（本机无可搭配系统）”标注；例如本机首选 iPhone 18 Pro 自动以 iOS 27.0 排首位，不再搭配仅支持 Duo 的 27.1。只装 Duo 系统时则优先推荐 Duo。可用 `--check` 只读查看当前电脑的推荐组合；未确认支持的组合仍由 Xcode 的 `simctl create` 最终判定。
 
-## 九、风险边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-10" data-jobs-toc="v2">九、风险边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 提交有效名称后创建一个新的模拟器设备，并启动当前 Xcode 的 Simulator / Device Hub。
 - 首次缺少 Homebrew / fzf 时，脚本会尝试安装依赖。

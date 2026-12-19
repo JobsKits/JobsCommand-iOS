@@ -2,7 +2,20 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [🔥 前言](#%E5%89%8D%E8%A8%80)
+- [一、功能覆盖](#jobs-toc-heading-2)
+- [二、输入、选项与产物](#jobs-toc-heading-3)
+- [三、运行方式](#jobs-toc-heading-4)
+- [四、风险与能力边界](#jobs-toc-heading-5)
+- [五、日志与核对](#jobs-toc-heading-6)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
@@ -10,14 +23,14 @@
 
 用 [**RubyGems**](https://rubygems.org/) 更新 [**CocoaPods**](https://cocoapods.org/) 到远端可用版本。入口：[同名脚本](<./【MacOS】⬆️双击升级Cocoapods.command>)。
 
-## 一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、功能覆盖 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 读取本地 pod 与远端 Gem 版本。
 - 核对 [**Ruby**](https://www.ruby-lang.org) 和 Gem 路径。
 - 版本不同时卸载已有 cocoapods Gem 再安装最新版。
 - 刷新环境并显示 pod 路径。
 
-## 二、输入、选项与产物 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、输入、选项与产物 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 项目 | 当前行为 |
 | --- | --- |
@@ -25,7 +38,7 @@
 | 输出与作用位置 | 本机当前 Ruby 环境的 CocoaPods Gem 与 pod 命令 |
 | 依赖 | [**Ruby**](https://www.ruby-lang.org)、[**RubyGems**](https://rubygems.org/)、sudo 权限及网络 |
 
-## 三、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 在本 README 所在目录打开终端，也可双击同名 `.command`。先阅读内置自述，确认显示的目标再继续；`Ctrl+C` 可取消。
 
@@ -33,11 +46,11 @@
 zsh './【MacOS】⬆️双击升级Cocoapods.command'
 ```
 
-## 四、风险与能力边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-5" data-jobs-toc="v2">四、风险与能力边界 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 旧版本会被卸载，安装失败时可能暂时没有 pod；不是按 [**Homebrew**](https://brew.sh/) 安装来源自动分流的升级器。
 
-## 五、日志与核对 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-6" data-jobs-toc="v2">五、日志与核对 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 运行状态输出到终端；日志由脚本的 `LOG_FILE` 指定，通常位于系统临时目录、以脚本名去扩展名后加 `.log` 命名。部分业务阶段会重新设置日志，请以实际回显为准。
 

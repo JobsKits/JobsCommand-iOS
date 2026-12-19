@@ -1,6 +1,14 @@
 # Homebrew 安全卸载入口
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+暂无章节。
+
+</details>
+<!-- jobs-toc:end -->
 
 本入口一次处理一套 Homebrew 安装，默认选择当前 `brew --prefix`。实际卸载必须在交互终端精确输入 `YES`；回车、其它输入或输入结束均不卸载。
 

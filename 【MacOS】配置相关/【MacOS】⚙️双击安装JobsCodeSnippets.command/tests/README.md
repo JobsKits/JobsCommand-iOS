@@ -2,7 +2,18 @@
 
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
-[toc]
+<!-- jobs-toc:start -->
+<!-- jobs-toc:source {"v":2,"token":"[toc]"} -->
+<details>
+<summary>📚 目录（点击展开 / 收起）</summary>
+
+- [🔥 前言](#%E5%89%8D%E8%A8%80)
+- [一、运行方式](#jobs-toc-heading-2)
+- [二、验证范围](#jobs-toc-heading-3)
+- [三、执行边界与现场](#jobs-toc-heading-4)
+
+</details>
+<!-- jobs-toc:end -->
 
 ---
 
@@ -10,7 +21,7 @@
 
 [【MacOS】regression.zsh/【MacOS】regression.zsh](./【MacOS】regression.zsh/【MacOS】regression.zsh)用原生 [**zsh**](https://www.zsh.org/) 和 [**Git**](https://git-scm.com/) 验证上级安装 / 升级脚本。每组用例独立创建临时 HOME、本地裸仓、发布仓和 Xcode CodeSnippets 目标，不联网，不修改真实用户目录或源仓提交。
 
-## 一、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、运行方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 在本 README 所在目录运行，阅读自述后按回车开始；`Ctrl+C` 或输入结束取消。
 
@@ -27,7 +38,7 @@ printf '\n' |
 
 脚本不接受参数。依赖系统自带 `/bin/zsh`、`/usr/bin/git`、`awk`、`sed`、`diff`、`find`、`cp`、`mktemp` 等工具。它不安装开发工具或依赖。
 
-## 二、验证范围 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、验证范围 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 场景 | 核对结果 |
 | --- | --- |
@@ -40,7 +51,7 @@ printf '\n' |
 | 只读检查 | 真实 `--check` 入口在未安装 / 已安装且有本地改动时不写日志、锁、事务或索引缓存 |
 | 工程门禁 | 接受当前层含 Xcode 工程、Podfile、podspec 或 Swift Package 的目录，以及有效工程包 / workspace 包；Flutter 根目录也按同层标记判断，有标记可接受；普通目录、无当前层原生标记的 Flutter 根目录、缺失路径、选中符号链接和桌面拒绝 |
 
-## 三、执行边界与现场 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
+## <span id="jobs-toc-heading-4" data-jobs-toc="v2">三、执行边界与现场 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 真实业务入口保留交互确认。回归只对临时复制且移除末行 `main` 调用的源码执行 `source`，再由测试驱动调用初始化、环境检查、状态报告和业务函数；首次安装的远端只在驱动中改成本地裸仓。它没有为正式脚本增加免确认参数。
 
